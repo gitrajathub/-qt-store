@@ -250,15 +250,8 @@
   .pay-btn{width:100%; margin-top:18px}
   .pay-note{text-align:center; color:var(--muted); font-size:.85rem; margin:12px 0 0}
   .pay-note b{color:var(--ink)}
-  .notice{display:none; margin-top:18px; border:2px solid var(--line); background:var(--bg); padding:16px}
+  .notice{display:none; margin:14px 0 0; text-align:center; font-weight:700; font-size:.93rem}
   .notice.show{display:block}
-  .notice h4{margin:0 0 6px; font-size:1rem}
-  .notice p{margin:0 0 12px; color:var(--muted); font-size:.93rem}
-  .notice pre{
-    margin:0 0 12px; padding:12px; background:var(--panel); border:1px solid var(--soft-line);
-    font-family:"Space Mono",monospace; font-size:.8rem; white-space:pre-wrap; word-break:break-word;
-  }
-  .copy-btn{min-height:46px; padding:8px 18px; border:2px solid var(--line); background:var(--ink); color:var(--bg); font-weight:700; font-size:.92rem}
   .copy-ok{color:var(--ok); font-weight:700; font-size:.9rem; margin-left:10px}
 
   /* ---------- about / contact / faq ---------- */
@@ -552,13 +545,7 @@
         <button type="button" class="btn pay-btn" id="pay-btn">Pay ₹599 · Razorpay</button>
         <p class="pay-note" id="pay-note"></p>
 
-        <div class="notice" id="notice" role="status">
-          <h4 id="notice-title"></h4>
-          <p id="notice-text"></p>
-          <pre id="notice-body"></pre>
-          <button type="button" class="copy-btn" id="copy-btn" data-en="Copy order details">Order details copy karo</button>
-          <span class="copy-ok" id="copy-ok" hidden>Copied ✓</span>
-        </div>
+        <p class="notice" id="notice" role="status"></p>
       </aside>
     </div>
   </section>
@@ -783,12 +770,9 @@
       noteLive: 'Pay dabane par order details store ko bhej di jayengi, phir payment <b>Razorpay</b> ke secure page par hoga (UPI / card / netbanking).',
       sending: 'Order bhej rahe hain…',
       notePending: 'Payment <b>Razorpay</b> se hoga — link add hote hi ye button seedha payment page par le jayega.',
-      noticeLiveTitle: 'Order details bhej di gayi ✓',
-      noticeLiveText: 'Tumhari order details store ko mil gayi hain. Razorpay ka payment page naye tab me khul raha hai — wahan payment poora karo. Agar page nahi khula, toh pay button dobara dabao.',
-      noticeFailTitle: 'Razorpay par ja rahe ho…',
-      noticeFailText: 'Order details apne aap nahi bhej paaye. Payment ke baad ye details copy karke store ko DM kar dena, taaki print shuru ho sake.',
-      noticePendingTitle: 'Payment abhi live nahi hai',
-      noticePendingText: 'Store ka Razorpay payment link abhi add nahi hua hai, isliye paisa abhi nahi liya ja sakta. Tumhari order details ready hain — copy karke rakh lo, payment live hote hi yehi details kaam aayengi.',
+      noticeLive: 'Details bhej di gayi — payment abhi baki hai. Razorpay page par payment poora karo; order payment ke baad hi confirm hoga.',
+      noticeFail: 'Payment abhi baki hai — Razorpay page par payment poora karo; order payment ke baad hi confirm hoga. Details bhej nahi paaye, payment ke baad store ko DM kar dena.',
+      noticePending: 'Payment abhi live nahi hai — order abhi confirm nahi hua hai.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
                 faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
     },
@@ -799,12 +783,9 @@
       noteLive: "When you tap Pay, your order details are sent to the store first, then payment happens on <b>Razorpay's</b> secure page (UPI / card / netbanking).",
       sending: 'Sending your order…',
       notePending: 'Payment will be through <b>Razorpay</b> — once the link is added, this button will take you straight to the payment page.',
-      noticeLiveTitle: 'Order details sent ✓',
-      noticeLiveText: "The store has your order details. Razorpay's payment page is opening in a new tab — complete your payment there. If it didn't open, tap the pay button again.",
-      noticeFailTitle: 'Taking you to Razorpay…',
-      noticeFailText: "We couldn't send your order details automatically. After payment, copy these details and DM them to the store so printing can start.",
-      noticePendingTitle: "Payment isn't live yet",
-      noticePendingText: "The store's Razorpay payment link hasn't been added yet, so payment can't be taken right now. Your order details are ready — copy and keep them; they'll work as soon as payment goes live.",
+      noticeLive: 'Details sent — payment is still pending. Complete payment on the Razorpay page; your order is confirmed only after payment.',
+      noticeFail: "Payment is still pending — complete it on the Razorpay page; your order is confirmed only after payment. We couldn't send your details, so DM the store after paying.",
+      noticePending: "Payment isn't live yet — your order is not confirmed.",
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
                 faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
     }
@@ -891,9 +872,8 @@
   }
   function renderNoticeText(){
     var t = UI[currentLang];
-    if (noticeState === 'failed'){ $('notice-title').textContent = t.noticeFailTitle; $('notice-text').textContent = t.noticeFailText; }
-    else if (noticeState === 'live'){ $('notice-title').textContent = t.noticeLiveTitle; $('notice-text').textContent = t.noticeLiveText; }
-    else { $('notice-title').textContent = t.noticePendingTitle; $('notice-text').textContent = t.noticePendingText; }
+    $('notice').textContent = noticeState === 'failed' ? t.noticeFail
+      : noticeState === 'live' ? t.noticeLive : t.noticePending;
   }
 
   $('sizes').addEventListener('change', function(e){
@@ -1061,13 +1041,11 @@
       'Product: Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)\n' +
       'Size: ' + currentSize + '\n' +
       'Quantity: ' + currentQty + '\n' +
-      'Amount: ' + money(total) + ' + shipping (prepaid)\n' +
+      'Amount: ' + money(total) + ' + shipping (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)\n' +
       'Name: ' + d.name + '\n' +
       'Phone: ' + d.phone + '\n' +
       'Email: ' + d.email + '\n' +
       'Address: ' + d.address + ', ' + d.city + ', ' + d.state + ' - ' + d.pin;
-    $('notice-body').textContent = summary;
-    $('copy-ok').hidden = true;
     /* Popup blocker se bachne ke liye tab abhi kholo, Razorpay par POST ke baad bhejo */
     var payTab = RAZORPAY_PAYMENT_LINK ? window.open('', '_blank') : null;
     btn.disabled = true;
@@ -1088,12 +1066,12 @@
       method: 'POST',
       headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        _subject: 'QT Store Order ' + ref + ' \u2014 Drop ' + currentProduct.drop + ', Size ' + currentSize,
+        _subject: 'PAYMENT PENDING - QT Store Order ' + ref + ' \u2014 Drop ' + currentProduct.drop + ', Size ' + currentSize,
         order_ref: ref,
         design: 'Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)',
         size: currentSize,
         quantity: currentQty,
-        total: money(total) + ' + shipping (prepaid)',
+        total: money(total) + ' + shipping (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)',
         name: d.name,
         phone: d.phone,
         email: d.email,
@@ -1105,10 +1083,6 @@
       })
     }).then(function(res){ finish(res.ok); }, function(){ finish(false); });
   });
-  $('copy-btn').addEventListener('click', function(){
-    copyText($('notice-body').textContent, $('copy-ok'));
-  });
-
   /* ---------- contact message builder ---------- */
   $('contact-copy').addEventListener('click', function(){
     var msg = $('c-msg').value.trim();
