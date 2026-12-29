@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>QT Store — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f4f0; --panel:#ffffff; --ink:#111110; --muted:#5c5c55;
+    --line:#111110; --soft-line:#dcdcd2; --accent:#d9f527; --accent-ink:#111110;
+    --tee:#161616; --tee-line:#000; --err:#b3261e; --ok:#1c6b34;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101010; --panel:#1a1a18; --ink:#f2f2ea; --muted:#a9a99d;
+      --line:#f2f2ea; --soft-line:#33332e; --accent:#d9f527; --accent-ink:#111110;
+      --tee:#1e1e1e; --tee-line:#000; --err:#ff8a80; --ok:#7fd79a;
+      --shadow:6px 6px 0 rgba(0,0,0,.85);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important; animation:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif; font-size:16px; line-height:1.5;
+    padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  @media (min-width:900px){ body{padding-bottom:0} }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  main{max-width:1120px; margin:0 auto; padding:0 20px}
+  .view{display:none}
+  .view.active{display:block}
+  h1,h2{font-family:"Archivo Black",sans-serif; text-transform:lowercase; line-height:1.05}
+  h2{font-size:clamp(1.5rem,4vw,2.2rem); margin:0 0 20px}
+  .kicker{font-family:"Space Mono",monospace; font-size:.78rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  .hl{background:var(--accent); color:var(--accent-ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:54px; padding:12px 26px; border:2px solid var(--line);
+    background:var(--accent); color:var(--accent-ink); text-decoration:none;
+    font-family:"Archivo Black",sans-serif; font-size:1rem;
+    box-shadow:5px 5px 0 var(--line); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--line)}
+  .btn.ghost{background:var(--panel); color:var(--ink)}
+  .page-head{padding:36px 0 8px}
+  .page-head h1{font-size:clamp(2rem,6vw,3.2rem); margin:0 0 12px}
+  .page-head p{color:var(--muted); max-width:58ch; margin:0}
+
+  /* ---------- header / nav ---------- */
+  header{
+    border-bottom:2px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:40;
+  }
+  .header-in{
+    max-width:1120px; margin:0 auto; padding:12px 20px;
+    display:flex; align-items:center; gap:18px;
+  }
+  .brand{font-family:"Archivo Black",sans-serif; font-size:1.35rem; letter-spacing:.02em; line-height:1; white-space:nowrap; text-decoration:none}
+  .brand span{background:var(--accent); color:var(--accent-ink); padding:0 .18em}
+  nav.main-nav{display:flex; gap:4px; margin-left:8px}
+  nav.main-nav a{
+    text-decoration:none; font-weight:700; font-size:.95rem; padding:8px 12px; border-radius:999px;
+  }
+  nav.main-nav a:hover{background:var(--panel)}
+  nav.main-nav a[aria-current="page"]{background:var(--ink); color:var(--bg)}
+  .header-actions{display:flex; align-items:center; gap:10px; margin-left:auto}
+  .pill{
+    font-family:"Space Mono",monospace; font-size:.72rem; font-weight:700;
+    border:2px solid var(--line); border-radius:999px; padding:5px 12px; white-space:nowrap;
+  }
+  .pill b{background:var(--accent); color:var(--accent-ink); padding:0 .3em; border-radius:3px}
+  .lang-btn{
+    min-height:38px; padding:6px 16px; border:2px solid var(--line); border-radius:999px;
+    background:var(--accent); color:var(--accent-ink);
+    font-family:"Space Mono",monospace; font-size:.8rem; font-weight:700;
+    box-shadow:3px 3px 0 var(--line); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .lang-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--line)}
+  .menu-btn{
+    display:none; min-height:42px; min-width:48px; padding:6px 12px;
+    border:2px solid var(--line); background:var(--panel);
+    font-family:"Space Mono",monospace; font-weight:700; font-size:.8rem;
+  }
+  @media (max-width:860px){
+    .pill{display:none}
+    .menu-btn{display:block}
+    nav.main-nav{
+      display:none; position:absolute; left:0; right:0; top:100%;
+      flex-direction:column; gap:0; margin:0; padding:8px 16px 14px;
+      background:var(--bg); border-bottom:2px solid var(--line);
+    }
+    nav.main-nav.open{display:flex}
+    nav.main-nav a{padding:13px 12px; font-size:1.05rem; border-radius:0; border-bottom:1px dashed var(--soft-line)}
+    nav.main-nav a:last-child{border-bottom:0}
+  }
+
+  .pending{
+    display:none; margin:18px 0 0; border:2px solid var(--line); background:var(--accent);
+    color:var(--accent-ink); padding:12px 16px; font-weight:700; box-shadow:var(--shadow);
+  }
+  .pending.show{display:block}
+  .pending span{font-weight:500}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid; gap:28px; padding:34px 0 10px; align-items:center}
+  @media (min-width:900px){ .hero{grid-template-columns:1.1fr .9fr; gap:48px; padding-top:52px} }
+  .hero h1{font-size:clamp(2.4rem,8vw,4.4rem); margin:0 0 16px}
+  .hero .lede{color:var(--muted); font-size:1.08rem; max-width:46ch; margin:0 0 26px}
+  .hero-ctas{display:flex; flex-wrap:wrap; gap:14px}
+  .hero-meta{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px; font-family:"Space Mono",monospace; font-size:.78rem; font-weight:700; color:var(--muted)}
+  .hero-meta b{color:var(--ink); background:var(--accent); padding:0 .3em}
+
+  .stage{
+    position:relative; border:2px solid var(--line); background:var(--panel);
+    box-shadow:var(--shadow); overflow:hidden; min-height:320px;
+    display:flex; align-items:center; justify-content:center; padding:28px 16px 20px;
+  }
+  .stage .bgword{
+    position:absolute; inset:auto -10px 6px auto; font-family:"Archivo Black",sans-serif;
+    font-size:7.5rem; line-height:.8; color:transparent;
+    -webkit-text-stroke:2px var(--soft-line); user-select:none; pointer-events:none;
+  }
+  .stage svg.tee{width:min(88%,430px); height:auto; position:relative; transition:transform .35s ease}
+  .stage.zoomed svg.tee{transform:scale(1.9) translateY(9%)}
+  .stage-tools{position:absolute; left:14px; bottom:14px; display:flex; gap:8px; z-index:2}
+  .stage-tools button{
+    min-height:38px; padding:6px 14px; border:2px solid var(--line); background:var(--bg);
+    font-family:"Space Mono",monospace; font-size:.75rem; font-weight:700; border-radius:999px;
+  }
+  .stage-tools button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
+  .tag{
+    position:absolute; top:14px; left:14px; z-index:2;
+    background:var(--accent); color:var(--accent-ink); border:2px solid var(--line);
+    font-family:"Space Mono",monospace; font-weight:700; font-size:.75rem; padding:4px 10px;
+    transform:rotate(-3deg);
+  }
+
+  .marquee{
+    margin:38px -20px 0; border-top:2px solid var(--line); border-bottom:2px solid var(--line);
+    background:var(--ink); color:var(--bg); overflow:hidden; white-space:nowrap;
+    font-family:"Archivo Black",sans-serif; font-size:1rem; padding:10px 0;
+  }
+  .marquee .track{display:inline-block; animation:scroll 22s linear infinite}
+  .marquee .track span{margin:0 18px}
+  .marquee .track i{font-style:normal; color:var(--accent)}
+  @keyframes scroll{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+
+  /* ---------- product cards ---------- */
+  .section{padding:44px 0 4px}
+  .section-head{display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px}
+  .section-head h2{margin:0}
+  .section-head a{font-weight:700; font-family:"Space Mono",monospace; font-size:.85rem}
+  .cards{display:grid; gap:20px}
+  @media (min-width:760px){ .cards{grid-template-columns:1fr 1fr} }
+  .card{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); display:flex; flex-direction:column}
+  .card .art{
+    position:relative; border-bottom:2px solid var(--line); background:var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:24px 16px 10px; overflow:hidden;
+  }
+  .card .art svg.tee{width:min(76%,300px); height:auto}
+  .card .body{padding:20px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .card h3{font-family:"Archivo Black",sans-serif; text-transform:lowercase; font-size:1.25rem; line-height:1.15; margin:0}
+  .card h3 a{text-decoration:none}
+  .card .desc{color:var(--muted); margin:0; font-size:.95rem}
+  .card .row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:auto; padding-top:14px; flex-wrap:wrap}
+  .price{font-family:"Archivo Black",sans-serif; font-size:1.6rem; line-height:1}
+  .price-note{font-family:"Space Mono",monospace; font-size:.75rem; color:var(--muted); display:block; margin-top:4px}
+  .card .btn{min-height:50px; padding:10px 20px; font-size:.92rem}
+
+  /* ---------- steps / info blocks ---------- */
+  .step-grid{display:grid; gap:16px}
+  @media (min-width:800px){ .step-grid{grid-template-columns:repeat(3,1fr)} }
+  .step{border:2px solid var(--line); background:var(--panel); padding:20px; box-shadow:var(--shadow)}
+  .step .num{font-family:"Archivo Black",sans-serif; font-size:2rem; line-height:1; background:var(--accent); color:var(--accent-ink); display:inline-block; padding:2px 10px; margin-bottom:12px}
+  .step h3{margin:0 0 6px; font-size:1.05rem}
+  .step p{margin:0; color:var(--muted); font-size:.95rem}
+
+  .about-teaser{
+    border:2px solid var(--line); background:var(--ink); color:var(--bg);
+    padding:30px 26px; box-shadow:var(--shadow); display:grid; gap:18px;
+  }
+  @media (min-width:800px){ .about-teaser{grid-template-columns:1.4fr .6fr; align-items:center} }
+  .about-teaser h2{margin:0 0 10px}
+  .about-teaser p{margin:0; opacity:.85; max-width:54ch}
+  .about-teaser .btn{justify-self:start}
+  @media (min-width:800px){ .about-teaser .btn{justify-self:end} }
+
+  /* ---------- product detail ---------- */
+  .crumbs{font-family:"Space Mono",monospace; font-size:.8rem; font-weight:700; color:var(--muted); padding:22px 0 0}
+  .crumbs a{text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .product{display:grid; gap:28px; padding:18px 0 8px}
+  @media (min-width:900px){ .product{grid-template-columns:1.05fr 1fr; gap:48px; padding-top:28px} }
+  .product h1{font-size:clamp(1.9rem,6vw,3rem); margin:0 0 14px}
+  .product .lede{color:var(--muted); margin:0 0 20px; max-width:46ch}
+  .price-row{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px}
+  .price-row .price{font-size:2.2rem}
+  .ship-note{margin:0 0 24px; font-size:.92rem}
+  fieldset{border:0; margin:0 0 22px; padding:0}
+  legend{font-family:"Space Mono",monospace; font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; padding:0}
+  .sizes{display:flex; flex-wrap:wrap; gap:10px}
+  .sizes label{
+    min-width:56px; min-height:50px; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--line); background:var(--panel); font-weight:700; cursor:pointer; padding:8px 12px;
+  }
+  .sizes input{position:absolute; opacity:0; pointer-events:none}
+  .sizes label:has(input:checked){background:var(--ink); color:var(--bg); box-shadow:4px 4px 0 var(--accent)}
+  .sizes label:has(input:focus-visible){outline:3px solid var(--accent); outline-offset:2px}
+  .size-hint{font-size:.85rem; color:var(--muted); margin:10px 0 0}
+  .qty-row{display:flex; align-items:center; gap:14px; margin-bottom:24px; flex-wrap:wrap}
+  .qty{display:flex; align-items:stretch; border:2px solid var(--line); background:var(--panel)}
+  .qty button{min-width:48px; min-height:50px; border:0; background:transparent; font-family:"Archivo Black",sans-serif; font-size:1.2rem}
+  .qty output{min-width:52px; display:flex; align-items:center; justify-content:center; font-weight:700; border-left:2px solid var(--soft-line); border-right:2px solid var(--soft-line)}
+  .facts{display:grid; grid-template-columns:repeat(3,1fr); border:2px solid var(--line); background:var(--panel); margin:26px 0 8px}
+  .facts div{padding:12px 14px}
+  .facts div+div{border-left:2px solid var(--soft-line)}
+  .facts dt{font-family:"Space Mono",monospace; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
+  .facts dd{margin:0; font-weight:700; font-size:.95rem}
+  @media (max-width:520px){ .facts{grid-template-columns:1fr} .facts div+div{border-left:0; border-top:2px solid var(--soft-line)} }
+
+  /* ---------- forms / checkout ---------- */
+  .order{padding:26px 0 8px; display:grid; gap:28px}
+  @media (min-width:900px){ .order{grid-template-columns:1.2fr .8fr; gap:48px; align-items:start} }
+  form .grid{display:grid; gap:16px}
+  @media (min-width:640px){ form .grid{grid-template-columns:1fr 1fr} .full{grid-column:1/-1} }
+  label.field{display:block; font-family:"Space Mono",monospace; font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase}
+  label.field input,label.field textarea,label.field select{
+    display:block; width:100%; margin-top:7px; min-height:50px; padding:12px 14px;
+    border:2px solid var(--line); background:var(--panel); border-radius:0;
+    font-family:"Archivo",sans-serif; font-size:1rem; font-weight:500; letter-spacing:0; text-transform:none;
+  }
+  label.field textarea{min-height:84px; resize:vertical}
+  label.field input[aria-invalid="true"],label.field textarea[aria-invalid="true"]{border-color:var(--err)}
+  .err{display:none; color:var(--err); font-size:.85rem; font-weight:600; margin-top:6px; letter-spacing:0; text-transform:none; font-family:"Archivo",sans-serif}
+  .err.show{display:block}
+  .summary{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:22px}
+  .summary h3{margin:0 0 16px; font-family:"Archivo Black",sans-serif; font-size:1.1rem; text-transform:lowercase}
+  .sum-row{display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px dashed var(--soft-line); font-size:.97rem}
+  .sum-row .r{font-family:"Space Mono",monospace; font-weight:700; white-space:nowrap}
+  .sum-row.total{border-bottom:0; font-size:1.15rem; font-weight:700; padding-top:14px}
+  .sum-row.total .r{font-size:1.3rem}
+  .pay-btn{width:100%; margin-top:18px}
+  .pay-note{text-align:center; color:var(--muted); font-size:.85rem; margin:12px 0 0}
+  .pay-note b{color:var(--ink)}
+  .notice{display:none; margin-top:18px; border:2px solid var(--line); background:var(--bg); padding:16px}
+  .notice.show{display:block}
+  .notice h4{margin:0 0 6px; font-size:1rem}
+  .notice p{margin:0 0 12px; color:var(--muted); font-size:.93rem}
+  .notice pre{
+    margin:0 0 12px; padding:12px; background:var(--panel); border:1px solid var(--soft-line);
+    font-family:"Space Mono",monospace; font-size:.8rem; white-space:pre-wrap; word-break:break-word;
+  }
+  .copy-btn{min-height:46px; padding:8px 18px; border:2px solid var(--line); background:var(--ink); color:var(--bg); font-weight:700; font-size:.92rem}
+  .copy-ok{color:var(--ok); font-weight:700; font-size:.9rem; margin-left:10px}
+
+  /* ---------- about / contact / faq ---------- */
+  .prose{max-width:760px}
+  .prose p{color:var(--muted); font-size:1.05rem}
+  .prose p b{color:var(--ink)}
+  .values{display:grid; gap:16px; margin-top:28px}
+  @media (min-width:800px){ .values{grid-template-columns:repeat(3,1fr)} }
+  .faq-list{max-width:780px}
+  details{border:2px solid var(--line); background:var(--panel); margin-bottom:12px}
+  summary{min-height:52px; display:flex; align-items:center; padding:12px 18px; font-weight:700; cursor:pointer; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; margin-left:auto; font-family:"Archivo Black",sans-serif; font-size:1.3rem; padding-left:16px}
+  details[open] summary::after{content:"–"}
+  details p{margin:0; padding:0 18px 16px; color:var(--muted)}
+  .help-grid{display:grid; gap:16px; margin-bottom:36px}
+  @media (min-width:800px){ .help-grid{grid-template-columns:repeat(3,1fr)} }
+  .help-grid a{text-decoration:none}
+  .help-grid .step:hover{box-shadow:3px 3px 0 var(--line)}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:56px; border-top:2px solid var(--line); background:var(--panel)}
+  .footer-in{
+    max-width:1120px; margin:0 auto; padding:34px 20px 40px;
+    display:grid; gap:28px;
+  }
+  @media (min-width:800px){ .footer-in{grid-template-columns:1.4fr 1fr 1fr 1fr} }
+  footer p{color:var(--muted); font-size:.92rem; margin:10px 0 0; max-width:34ch}
+  footer h4{font-family:"Space Mono",monospace; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; margin:4px 0 12px}
+  footer ul{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  footer ul a{text-decoration:none; font-weight:600; font-size:.95rem}
+  footer ul a:hover{text-decoration:underline}
+  .footer-base{
+    border-top:1px dashed var(--soft-line); max-width:1120px; margin:0 auto;
+    padding:16px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between;
+    color:var(--muted); font-size:.85rem; font-family:"Space Mono",monospace; font-weight:700;
+  }
+
+  /* ---------- sticky mobile bar ---------- */
+  .sticky-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    display:flex; align-items:center; gap:14px;
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--bg); border-top:2px solid var(--line);
+  }
+  .sticky-bar .p{font-family:"Archivo Black",sans-serif; font-size:1.35rem; line-height:1}
+  .sticky-bar .s{font-family:"Space Mono",monospace; font-size:.7rem; color:var(--muted); font-weight:700}
+  .sticky-bar a{
+    margin-left:auto; min-height:52px; display:flex; align-items:center; padding:10px 24px;
+    background:var(--accent); color:var(--accent-ink); border:2px solid var(--line);
+    font-family:"Archivo Black",sans-serif; text-decoration:none; box-shadow:4px 4px 0 var(--line);
+  }
+  .sticky-bar.hidden{display:none}
+  @media (min-width:900px){ .sticky-bar{display:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <a class="brand" href="#/home" aria-label="QT Store home">QT <span>STORE</span></a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="#/home" data-nav="home" data-en="Home">Home</a>
+      <a href="#/shop" data-nav="shop" data-en="Shop">Shop</a>
+      <a href="#/about" data-nav="about" data-en="About">About</a>
+      <a href="#/faq" data-nav="faq" data-en="FAQ">Sawaal Jawaab</a>
+      <a href="#/contact" data-nav="contact" data-en="Contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <div class="pill" data-en-html="<b>PREPAID ONLY</b> · No COD"><b>PREPAID ONLY</b> · COD nahi hai</div>
+      <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch language to English" aria-pressed="false">English</button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav">MENU</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="pending" id="pending-banner" role="status"
+       data-en-html="Orders aren't live yet — <span>checkout will open as soon as the Razorpay payment link is added. Until then, browse the shop and pick your size.</span>">Orders abhi live nahi hain — <span>Razorpay payment link add hote hi checkout chalu ho jayega. Tab tak shop ghumo aur size pakka kar lo.</span></div>
+
+  <!-- ================= HOME ================= -->
+  <section class="view" id="view-home" aria-label="Home">
+    <div class="hero">
+      <div>
+        <p class="kicker" data-en="Drop 01 · Black tees · Prepaid only">Drop 01 · Black tees · Prepaid only</p>
+        <h1 data-en-html="tees that say it <span class='hl'>before you do</span>">jo tum bol nahi paate, <span class="hl">tee bol degi</span></h1>
+        <p class="lede" data-en="QT Store's first drop: two black tees, bold white print, zero confusion. Printed after you order, shipped straight to your home.">QT Store ka pehla drop: do black tee, bada safed print, koi confusion nahi. Order ke baad print hoti hai, phir seedha tumhare ghar.</p>
+        <div class="hero-ctas">
+          <a class="btn" href="#/shop" data-en="Shop the drop">Drop dekho</a>
+          <a class="btn ghost" href="#/about" data-en="QT Store kya hai?">QT Store kya hai?</a>
+        </div>
+        <div class="hero-meta">
+          <span data-en-html="<b>₹599</b> har tee"> <b>₹599</b> har tee</span>
+          <span data-en="UPI / card / netbanking">UPI / card / netbanking</span>
+          <span data-en="Size S – XXL">Size S – XXL</span>
+        </div>
+      </div>
+      <div class="stage" id="hero-stage">
+        <div class="tag">DROP 01</div>
+        <div class="bgword" aria-hidden="true">QT</div>
+        <div id="hero-tee"></div>
+      </div>
+    </div>
+
+    <div class="marquee" aria-hidden="true"><div class="track" id="marquee-track"></div></div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2 data-en="the drop">yeh raha drop</h2>
+        <a href="#/shop" data-en="View all →">Saare design →</a>
+      </div>
+      <div class="cards" id="home-cards"></div>
+    </div>
+
+    <div class="section">
+      <h2 data-en="how ordering works">order kaise hoga</h2>
+      <div class="step-grid">
+        <div class="step">
+          <span class="num">1</span>
+          <h3 data-en="Pick design + size">Design + size choose karo</h3>
+          <p data-en="Choose your design and size, then fill in your name, phone and full address at checkout.">Apna design aur size choose karo, phir checkout par naam, phone aur poora address bharo.</p>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <h3 data-en="Pay with Razorpay">Razorpay se pay karo</h3>
+          <p data-en="₹599 prepaid — UPI, card or netbanking. Payment happens on Razorpay's secure page, straight to the store.">₹599 prepaid — UPI, card ya netbanking. Payment Razorpay ke secure page par hoga, paisa seedha store ko jayega.</p>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <h3 data-en="Print + delivery">Print + delivery</h3>
+          <p data-en="After payment your tee is printed and dispatched. Print-on-demand takes a few days — worth the wait.">Payment ke baad tee print hoke dispatch hoti hai. Print-on-demand me kuch din lagte hain — wait worth hai.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="about-teaser">
+        <div>
+          <h2 data-en="not fast fashion. just honest tees.">fast fashion nahi. seedhi tee hai.</h2>
+          <p data-en="No warehouse full of unsold stock. Your tee is printed only after you order it — less waste, and the print stays fresh.">Godown bhar ke stock nahi rakha. Tumhari tee tumhare order ke baad hi print hoti hai — waste kam, print fresh.</p>
+        </div>
+        <a class="btn" href="#/about" data-en="Our story">Hamari kahani</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section class="view" id="view-shop" aria-label="Shop">
+    <div class="page-head">
+      <p class="kicker">QT Store · Drop 01</p>
+      <h1 data-en-html="shop <span class='hl'>all tees</span>">saari <span class="hl">tees</span></h1>
+      <p data-en="Two designs. One colour. Every tee ₹599, prepaid only. Pick yours, choose a size, done.">Do design. Ek colour. Har tee ₹599, sirf prepaid. Apna wala chuno, size pakka karo, bas.</p>
+    </div>
+    <div class="section" style="padding-top:26px">
+      <div class="cards" id="shop-cards"></div>
+    </div>
+    <div class="section">
+      <h2 data-en="before you order">order se pehle</h2>
+      <div class="step-grid">
+        <div class="step">
+          <span class="num">₹</span>
+          <h3 data-en="Prepaid only">Sirf prepaid</h3>
+          <p data-en="No COD. Pay by UPI, card or netbanking through Razorpay — your print is confirmed the moment you pay.">COD nahi hai. Razorpay se UPI, card ya netbanking se pay karo — payment hote hi print pakka.</p>
+        </div>
+        <div class="step">
+          <span class="num">S</span>
+          <h3 data-en="Sizes S – XXL">Size S – XXL</h3>
+          <p data-en="Between two sizes? Take the bigger one. The oversized look works, and size can't change after printing.">Do size ke beech me ho? Bada wala lo. Oversized look chalega, aur print ke baad size change nahi hota.</p>
+        </div>
+        <div class="step">
+          <span class="num">↗</span>
+          <h3 data-en="Printed for you">Tumhare liye print</h3>
+          <p data-en="Each tee is printed after its order, then dispatched. Allow a few days for delivery.">Har tee order ke baad print hoti hai, phir dispatch. Delivery ke liye kuch din rakho.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCT ================= -->
+  <section class="view" id="view-product" aria-label="Product">
+    <p class="crumbs"><a href="#/home">Home</a> / <a href="#/shop">Shop</a> / <span id="crumb-product"></span></p>
+    <div class="product">
+      <div class="stage" id="stage">
+        <div class="tag" id="product-tag">DROP 01</div>
+        <div class="bgword" aria-hidden="true">QT</div>
+        <div id="product-tee"></div>
+        <div class="stage-tools">
+          <button type="button" id="view-full" aria-pressed="true" data-en="Full tee">Full tee</button>
+          <button type="button" id="view-print" aria-pressed="false" data-en="Design zoom">Design zoom</button>
+        </div>
+      </div>
+      <div>
+        <p class="kicker" data-en="Black tee · White print">Black tee · White print</p>
+        <h1 id="product-title"></h1>
+        <p class="lede" id="product-desc"></p>
+        <div class="price-row">
+          <span class="price">₹599</span>
+          <span class="price-note" data-en="prepaid · UPI / card / netbanking">prepaid · UPI / card / netbanking</span>
+        </div>
+        <p class="ship-note" data-en="Shipping charges will be confirmed at checkout. COD is not available — prepaid only.">Shipping charge checkout par confirm hoga. COD available nahi hai — sirf prepaid.</p>
+
+        <fieldset>
+          <legend data-en="Choose your size">Size choose karo</legend>
+          <div class="sizes" id="sizes">
+            <label><input type="radio" name="size" value="S">S</label>
+            <label><input type="radio" name="size" value="M">M</label>
+            <label><input type="radio" name="size" value="L" checked>L</label>
+            <label><input type="radio" name="size" value="XL">XL</label>
+            <label><input type="radio" name="size" value="XXL">XXL</label>
+          </div>
+          <p class="size-hint" data-en="Print-on-demand, so choose carefully — size can't change after printing.">Print-on-demand hai, isliye size dhyaan se choose karo — print ke baad size change nahi hoga.</p>
+        </fieldset>
+
+        <div class="qty-row">
+          <span class="kicker" style="margin:0" data-en="Quantity">Kitni tee</span>
+          <div class="qty">
+            <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+            <output id="qty-out" aria-live="polite">1</output>
+            <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+          <b id="qty-total">₹599</b>
+        </div>
+
+        <a class="btn" href="#/checkout" id="buy-btn" data-en="Order now →">Order karo →</a>
+
+        <dl class="facts">
+          <div><dt data-en="Colour">Colour</dt><dd>Black</dd></div>
+          <div><dt data-en="Payment">Payment</dt><dd data-en="Prepaid only">Prepaid only</dd></div>
+          <div><dt data-en="Dispatch">Dispatch</dt><dd data-en="After printing">Print ke baad</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2 data-en="the other one">dusra wala bhi hai</h2>
+        <a href="#/shop" data-en="View all →">Saare design →</a>
+      </div>
+      <div class="cards" id="related-cards"></div>
+    </div>
+  </section>
+
+  <!-- ================= CHECKOUT ================= -->
+  <section class="view" id="view-checkout" aria-label="Checkout">
+    <div class="page-head">
+      <p class="kicker" data-en="Checkout · Prepaid">Checkout · Prepaid</p>
+      <h1 data-en-html="delivery <span class='hl'>details</span>">delivery <span class="hl">details</span></h1>
+      <p data-en="Fill this in, pay through Razorpay, and your tee goes to print. Double-check the address and PIN code.">Ye bharo, Razorpay se pay karo, tee print par chali jayegi. Address aur PIN code dhyaan se check karna.</p>
+    </div>
+    <div class="order">
+      <form id="order-form" novalidate>
+        <div class="grid">
+          <label class="field"><span data-en="Full name">Poora naam</span>
+            <input id="f-name" name="name" type="text" autocomplete="name" placeholder="e.g. Rajat Singh Rawat">
+            <span class="err" id="e-name" data-en="Enter your name.">Naam likho.</span>
+          </label>
+          <label class="field"><span data-en="Mobile number (10 digits)">Mobile number (10 digit)</span>
+            <input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="e.g. 9876543210">
+            <span class="err" id="e-phone" data-en="Enter a valid 10-digit mobile number.">Sahi 10-digit mobile number likho.</span>
+          </label>
+          <label class="field full"><span data-en="Full address">Poora address</span>
+            <textarea id="f-address" name="address" autocomplete="street-address" placeholder="House no., street, area, landmark"></textarea>
+            <span class="err" id="e-address" data-en="Enter your full address, including a landmark.">Poora address likho, landmark ke saath.</span>
+          </label>
+          <label class="field"><span data-en="City">City</span>
+            <input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="e.g. Dehradun">
+            <span class="err" id="e-city" data-en="Enter your city.">City likho.</span>
+          </label>
+          <label class="field"><span data-en="PIN code (6 digits)">PIN code (6 digit)</span>
+            <input id="f-pin" name="pin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="e.g. 248001">
+            <span class="err" id="e-pin" data-en="Enter a valid 6-digit PIN code.">Sahi 6-digit PIN code likho.</span>
+          </label>
+          <label class="field full"><span data-en="State">State</span>
+            <input id="f-state" name="state" type="text" autocomplete="address-level1" placeholder="e.g. Uttarakhand">
+            <span class="err" id="e-state" data-en="Enter your state.">State likho.</span>
+          </label>
+        </div>
+      </form>
+
+      <aside class="summary" aria-label="Order summary">
+        <h3 data-en="order summary">order summary</h3>
+        <div class="sum-row"><span id="sum-product"></span><span class="r" id="sum-amount">₹599</span></div>
+        <div class="sum-row"><span data-en="Shipping">Shipping</span><span class="r" data-en="Confirmed at checkout">Checkout par confirm</span></div>
+        <div class="sum-row"><span>COD</span><span class="r" data-en="Not available">Nahi hai</span></div>
+        <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total">₹599 + shipping</span></div>
+        <p style="margin:12px 0 0"><a href="#/shop" data-en="← Change design or size">← Design ya size badlo</a></p>
+
+        <button type="button" class="btn pay-btn" id="pay-btn">Pay ₹599 · Razorpay</button>
+        <p class="pay-note" id="pay-note"></p>
+
+        <div class="notice" id="notice" role="status">
+          <h4 id="notice-title"></h4>
+          <p id="notice-text"></p>
+          <pre id="notice-body"></pre>
+          <button type="button" class="copy-btn" id="copy-btn" data-en="Copy order details">Order details copy karo</button>
+          <span class="copy-ok" id="copy-ok" hidden>Copied ✓</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="view" id="view-about" aria-label="About">
+    <div class="page-head">
+      <p class="kicker" data-en="About QT Store">QT Store ke baare me</p>
+      <h1 data-en-html="small store, <span class='hl'>loud tees</span>">chhota store, <span class="hl">tez tee</span></h1>
+    </div>
+    <div class="prose">
+      <p data-en-html="QT Store started with one simple idea: <b>the funniest, truest lines deserve to be worn</b>, not just posted and forgotten. Drop 01 is two black tees with lines that say the quiet part out loud.">QT Store ek simple soch se shuru hua: <b>sabse sahi aur sabse funny line sirf post karke bhoolne ke liye nahi hoti, pehenne ke liye hoti hai.</b> Drop 01 me do black tee hain, wohi line ke saath jo sab sochte hain, bolta koi nahi.</p>
+      <p data-en="Every tee is print-on-demand: nothing is printed until you order it. That keeps prices honest at ₹599, waste low, and every print fresh off the press. Orders are prepaid through Razorpay, so printing starts the moment you pay — no COD returns, no dead stock.">Har tee print-on-demand hai: tumhare order se pehle kuch print nahi hota. Isi liye rate ₹599 par imaandaar rehta hai, waste kam hota hai aur print fresh milta hai. Order Razorpay se prepaid hai, toh payment hote hi print shuru — na COD return, na pada hua stock.</p>
+      <p data-en="This is just the first drop. More designs are coming — when they do, they'll show up in the shop first.">Ye toh pehla drop hai. Aur design aa rahe hain — jab aayenge, sabse pehle shop me dikhenge.</p>
+    </div>
+    <div class="values">
+      <div class="step">
+        <span class="num">01</span>
+        <h3 data-en="Honest price">Imaandaar rate</h3>
+        <p data-en="₹599 flat. No fake MRP, no strike-through drama. What you see is what you pay, plus shipping confirmed at checkout.">₹599 flat. Na nakli MRP, na kaat-peet wala drama. Jo dikha wahi rate, shipping checkout par confirm.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3 data-en="Printed on order">Order par print</h3>
+        <p data-en="Your tee doesn't exist until you order it. Less waste for the planet, fresher print for you.">Tumhari tee tumhare order se pehle banti hi nahi. Waste kam, print fresh.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3 data-en="Small drops">Chhote drop</h3>
+        <p data-en="Few designs at a time, done properly — instead of a hundred designs nobody asked for.">Ek baar me kam design, dhang se — sau design ka kachra nahi jo kisi ne maanga hi nahi.</p>
+      </div>
+    </div>
+    <div class="section">
+      <a class="btn" href="#/shop" data-en="See Drop 01">Drop 01 dekho</a>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="view" id="view-faq" aria-label="FAQ">
+    <div class="page-head">
+      <p class="kicker">FAQ</p>
+      <h1 data-en-html="questions &amp; <span class='hl'>answers</span>">sawaal <span class="hl">jawaab</span></h1>
+      <p data-en="Everything about payment, delivery and sizes. Still stuck? Head to the contact page.">Payment, delivery aur size ki saari baat. Phir bhi atke ho toh contact page par aao.</p>
+    </div>
+    <div class="section faq-list" style="padding-top:26px">
+      <details>
+        <summary data-en="Why is COD not available?">COD kyun nahi hai?</summary>
+        <p data-en="Each tee is printed only for you after you order. With a prepaid order, printing is confirmed and there's no return hassle — so it's prepaid only. UPI takes 10 seconds.">Ye tee order ke baad sirf tumhare liye print hoti hai. Prepaid order me print pakka hota hai aur return ka jhanjhat nahi rehta, isliye sirf prepaid hai — UPI se 10 second me ho jata hai.</p>
+      </details>
+      <details>
+        <summary data-en="Is payment safe?">Payment safe hai?</summary>
+        <p data-en="Payment happens on Razorpay's page — UPI, card or netbanking. Card details are never asked for on this website.">Payment Razorpay ke page par hota hai — UPI, card ya netbanking. Card details is website par kabhi nahi maange jaate.</p>
+      </details>
+      <details>
+        <summary data-en="How much is shipping?">Shipping kitna lagega?</summary>
+        <p data-en="Shipping is confirmed at checkout before you pay, so there are no surprises after payment. The tee itself is ₹599 flat.">Shipping checkout par payment se pehle confirm hota hai, payment ke baad koi surprise nahi. Tee ka rate ₹599 flat hai.</p>
+      </details>
+      <details>
+        <summary data-en="How long will delivery take?">Delivery me kitna time lagega?</summary>
+        <p data-en="The tee is printed first, then dispatched. Print-on-demand takes a little longer than ready-made clothes — allow a few days after ordering.">Tee pehle print hoti hai, phir dispatch. Print-on-demand ki wajah se ready-made kapdo se thoda zyada time lagta hai — order ke baad kuch din ka time rakho.</p>
+      </details>
+      <details>
+        <summary data-en="What happens after I pay?">Payment ke baad kya hoga?</summary>
+        <p data-en="Send your order details (design, size and address) to the store after paying — the checkout page prepares them for you to copy. Then your tee goes to print and dispatch.">Payment ke baad apni order details (design, size aur address) store ko bhej dena — checkout page woh details copy karne ke liye ready kar deta hai. Phir tee print aur dispatch par chali jati hai.</p>
+      </details>
+      <details>
+        <summary data-en="What if I pick the wrong size?">Size galat ho gaya toh?</summary>
+        <p data-en="Size can't change after printing, so confirm before ordering. Between two sizes, take the bigger one — the oversized look works too.">Print ke baad size change nahi ho sakta, isliye order se pehle size pakka kar lo. Do size ke beech me ho toh bada wala lo, oversized look bhi chalega.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="view" id="view-contact" aria-label="Contact">
+    <div class="page-head">
+      <p class="kicker" data-en="Contact">Contact</p>
+      <h1 data-en-html="baat <span class='hl'>karo</span>">baat <span class="hl">karo</span></h1>
+      <p data-en="Order issue, payment doubt, ya design ka idea — pehle neeche dekho, zyada tar jawaab wahi mil jayega.">Order ki dikkat, payment ka doubt, ya design ka idea — pehle neeche dekho, zyada tar jawaab wahi mil jayega.</p>
+    </div>
+    <div class="section" style="padding-top:26px">
+      <div class="help-grid">
+        <a href="#/faq"><div class="step">
+          <span class="num">?</span>
+          <h3 data-en="Payment & delivery">Payment aur delivery</h3>
+          <p data-en="COD, shipping, delivery time, sizes — it's all in the FAQ.">COD, shipping, delivery time, size — sab sawaal jawaab me hai.</p>
+        </div></a>
+        <a href="#/checkout"><div class="step">
+          <span class="num">✓</span>
+          <h3 data-en="Just paid?">Payment kar diya?</h3>
+          <p data-en="Checkout page par apni order details copy karke store ko bhej do, taaki print shuru ho sake.">Checkout page par apni order details copy karke store ko bhej do, taaki print shuru ho sake.</p>
+        </div></a>
+        <a href="#/shop"><div class="step">
+          <span class="num">→</span>
+          <h3 data-en="Browse the shop">Shop ghumo</h3>
+          <p data-en="Drop 01 ke dono design, size S se XXL, ₹599 prepaid.">Drop 01 ke dono design, size S se XXL, ₹599 prepaid.</p>
+        </div></a>
+      </div>
+
+      <h2 data-en="write your message">apna message likho</h2>
+      <p style="color:var(--muted); max-width:58ch; margin-top:-8px" data-en="Fill this in and copy the ready message — then send it to the store wherever you found us. Include your order reference if it's about an order.">Ye bharo aur ready message copy kar lo — phir jahan se store mila tha wahi bhej do. Order ke baare me hai toh order reference zaroor likhna.</p>
+      <form id="contact-form" novalidate style="max-width:780px">
+        <div class="grid">
+          <label class="field"><span data-en="Your name">Tumhara naam</span>
+            <input id="c-name" type="text" autocomplete="name" placeholder="e.g. Rajat">
+          </label>
+          <label class="field"><span data-en="Order reference (if any)">Order reference (agar hai)</span>
+            <input id="c-ref" type="text" placeholder="e.g. QT-AB12C">
+          </label>
+          <label class="field full"><span data-en="Message">Message</span>
+            <textarea id="c-msg" aria-label="Message" placeholder="..."></textarea>
+            <span class="err" id="e-cmsg" data-en="Write a message first.">Pehle message likho.</span>
+          </label>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap">
+          <button type="button" class="btn" id="contact-copy" data-en="Copy message">Message copy karo</button>
+          <span class="copy-ok" id="contact-ok" hidden>Copied ✓</span>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-in">
+    <div>
+      <a class="brand" href="#/home">QT <span>STORE</span></a>
+      <p data-en="Small store, loud tees. Printed on order, prepaid through Razorpay, shipped across India.">Chhota store, tez tee. Order par print, Razorpay se prepaid, poore India me delivery.</p>
+    </div>
+    <div>
+      <h4 data-en="Shop">Shop</h4>
+      <ul>
+        <li><a href="#/shop" data-en="All tees">Saari tees</a></li>
+        <li><a href="#/product/seedhe-maut">Play Seedhe Maut tee</a></li>
+        <li><a href="#/product/illegal">Everything Illegal tee</a></li>
+        <li><a href="#/checkout">Checkout</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-en="Store">Store</h4>
+      <ul>
+        <li><a href="#/about" data-en="About">About</a></li>
+        <li><a href="#/faq" data-en="FAQ">Sawaal Jawaab</a></li>
+        <li><a href="#/contact" data-en="Contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-en="Good to know">Kaam ki baat</h4>
+      <ul>
+        <li><a href="#/faq" data-en="Why prepaid only">Prepaid hi kyun</a></li>
+        <li><a href="#/faq" data-en="Delivery time">Delivery time</a></li>
+        <li><a href="#/faq" data-en="Size help">Size ki madad</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>© QT STORE</span>
+    <span data-en="PREPAID ONLY · PRINT-ON-DEMAND">PREPAID ONLY · PRINT-ON-DEMAND</span>
+  </div>
+</footer>
+
+<div class="sticky-bar" id="sticky-bar">
+  <div>
+    <div class="p">₹599</div>
+    <div class="s" data-en="PREPAID ONLY · NO COD">PREPAID ONLY · COD NAHI</div>
+  </div>
+  <a href="#/shop" id="sticky-cta" data-en="Shop now">Shop dekho</a>
+</div>
+
+<script>
+  /* ============================================================
+     OWNER SETUP — Razorpay Payment Link yahan paste karo.
+     Razorpay Dashboard → Payment Links → Create → ₹599 ka link
+     banao aur uska URL neeche quotes ke andar daal do.
+     Link lagte hi Pay button seedha Razorpay page par le jayega
+     aur "orders live nahi hain" wala banner hat jayega.
+     ============================================================ */
+  var RAZORPAY_PAYMENT_LINK = "";
+  var PRICE = 599;
+
+  var PRODUCTS = {
+    'seedhe-maut': {
+      slug: 'seedhe-maut',
+      name: 'Play Seedhe Maut At My Funeral Tee',
+      titleHi: 'play seedhe maut <span class="hl">at my funeral</span>',
+      titleEn: 'play seedhe maut <span class="hl">at my funeral</span>',
+      lines: ['play seedhe maut', 'at my funeral'],
+      widths: [164, 140],
+      descHi: 'Ek hi design, ek hi colour, koi confusion nahi. Order ke baad tee print hoti hai, phir seedha tumhare ghar. Funeral wali playlist abhi se ready rakho.',
+      descEn: 'One design, one colour, no confusion. Your tee is printed after you order, then shipped straight to your home. Get that funeral playlist ready.',
+      cardHi: 'Funeral wali playlist abhi se ready rakho. Black tee, bada safed print.',
+      cardEn: 'Get that funeral playlist ready. Black tee, bold white print.'
+    },
+    'illegal': {
+      slug: 'illegal',
+      name: 'Everything I Want To Do Is Illegal Tee',
+      titleHi: 'everything i want to do <span class="hl">is illegal</span>',
+      titleEn: 'everything i want to do <span class="hl">is illegal</span>',
+      lines: ['everything i', 'want to do', 'is illegal'],
+      widths: [150, 150, 130],
+      descHi: 'Jo karna hai wahi mana hai — toh tee par likh ke ghoomo. Black tee, bada safed print, order ke baad print hoke seedha ghar.',
+      descEn: "Everything fun is banned — so wear it on a tee instead. Black tee, bold white print, printed after you order and shipped to your home.",
+      cardHi: 'Jo karna hai wahi mana hai. Black tee, bada safed print.',
+      cardEn: 'Everything fun is banned. Black tee, bold white print.'
+    }
+  };
+  var PRODUCT_ORDER = ['seedhe-maut', 'illegal'];
+
+  var currentLang = 'hi';
+  var currentProduct = PRODUCTS['seedhe-maut'];
+  var currentSize = 'L';
+  var currentQty = 1;
+  var noticeState = null;
+
+  var UI = {
+    hi: {
+      viewTee: 'Tee dekho', perTee: 'prepaid · COD nahi',
+      payLive: 'Pay ₹{total} · Razorpay',
+      payPending: 'Order details ready karo',
+      noteLive: 'UPI / card / netbanking — payment <b>Razorpay</b> ke secure page par hoga.',
+      notePending: 'Payment <b>Razorpay</b> se hoga — link add hote hi ye button seedha payment page par le jayega.',
+      noticeLiveTitle: 'Razorpay par ja rahe ho…',
+      noticeLiveText: 'Payment ke baad ye order details store ko bhej dena (design, size aur address isme hai). Agar page nahi khula, toh pay button dobara dabao.',
+      noticePendingTitle: 'Payment abhi live nahi hai',
+      noticePendingText: 'Store ka Razorpay payment link abhi add nahi hua hai, isliye paisa abhi nahi liya ja sakta. Tumhari order details ready hain — copy karke rakh lo, payment live hote hi yehi details kaam aayengi.',
+      titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
+                faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
+    },
+    en: {
+      viewTee: 'View tee', perTee: 'prepaid · no COD',
+      payLive: 'Pay ₹{total} · Razorpay',
+      payPending: 'Prepare order details',
+      noteLive: "UPI / card / netbanking — payment happens on <b>Razorpay's</b> secure page.",
+      notePending: 'Payment will be through <b>Razorpay</b> — once the link is added, this button will take you straight to the payment page.',
+      noticeLiveTitle: 'Taking you to Razorpay…',
+      noticeLiveText: "After payment, send these order details to the store (they include design, size and address). If the page didn't open, tap the pay button again.",
+      noticePendingTitle: "Payment isn't live yet",
+      noticePendingText: "The store's Razorpay payment link hasn't been added yet, so payment can't be taken right now. Your order details are ready — copy and keep them; they'll work as soon as payment goes live.",
+      titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
+                faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
+    }
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function money(n){ return '₹' + n.toLocaleString('en-IN'); }
+
+  /* ---------- tee artwork ---------- */
+  var teeCount = 0;
+  function teeSVG(p, label){
+    teeCount++;
+    var gid = 'shade-' + p.slug + '-' + teeCount;
+    var startY = p.lines.length === 2 ? 196 : 178;
+    var texts = p.lines.map(function(line, i){
+      return '<text x="200" y="' + (startY + i * 36) + '" text-anchor="middle" fill="#f5f5f0"' +
+        ' font-family="Archivo Black, sans-serif" font-size="22" font-weight="900"' +
+        ' textLength="' + p.widths[i] + '" lengthAdjust="spacingAndGlyphs">' + line + '</text>';
+    }).join('');
+    var barY = startY + p.lines.length * 36 - 20;
+    return '<svg class="tee" viewBox="0 0 400 400" role="img" aria-label="' + label + '">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#000" stop-opacity=".55"/>' +
+      '<stop offset=".18" stop-color="#000" stop-opacity="0"/>' +
+      '<stop offset=".82" stop-color="#000" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>' +
+      '<path d="M138 52 L86 68 L38 142 L102 170 L102 348 L298 348 L298 170 L362 142 L314 68 L262 52 C248 84 152 84 138 52 Z"' +
+      ' fill="var(--tee)" stroke="var(--tee-line)" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M138 52 L86 68 L38 142 L102 170 L102 348 L298 348 L298 170 L362 142 L314 68 L262 52 C248 84 152 84 138 52 Z"' +
+      ' fill="url(#' + gid + ')"/>' +
+      '<path d="M138 52 C152 84 248 84 262 52 C250 96 150 96 138 52 Z" fill="none" stroke="#3a3a3a" stroke-width="5"/>' +
+      '<path d="M112 332 L288 332" stroke="#2c2c2c" stroke-width="2" stroke-dasharray="5 4"/>' +
+      texts +
+      '<rect x="168" y="' + barY + '" width="64" height="5" fill="#d9f527"/>' +
+      '<text x="200" y="' + (barY + 28) + '" text-anchor="middle" fill="#9a9a92"' +
+      ' font-family="Space Mono, monospace" font-size="11" letter-spacing="3">QT STORE</text></svg>';
+  }
+
+  function cardHTML(p){
+    var t = UI[currentLang];
+    var title = (currentLang === 'en' ? p.titleEn : p.titleHi).replace(/<[^>]+>/g, '');
+    var desc = currentLang === 'en' ? p.cardEn : p.cardHi;
+    return '<article class="card">' +
+      '<a class="art" href="#/product/' + p.slug + '" aria-label="' + p.name + '">' +
+        '<span class="tag">DROP 01</span>' + teeSVG(p, p.name) + '</a>' +
+      '<div class="body">' +
+        '<h3><a href="#/product/' + p.slug + '">' + title + '</a></h3>' +
+        '<p class="desc">' + desc + '</p>' +
+        '<div class="row"><div><span class="price">' + money(PRICE) + '</span>' +
+        '<span class="price-note">' + t.perTee + '</span></div>' +
+        '<a class="btn" href="#/product/' + p.slug + '">' + t.viewTee + '</a></div>' +
+      '</div></article>';
+  }
+
+  function renderCards(){
+    var all = PRODUCT_ORDER.map(function(s){ return cardHTML(PRODUCTS[s]); }).join('');
+    $('home-cards').innerHTML = all;
+    $('shop-cards').innerHTML = all;
+    var other = PRODUCT_ORDER.filter(function(s){ return s !== currentProduct.slug; })
+      .map(function(s){ return cardHTML(PRODUCTS[s]); }).join('');
+    $('related-cards').innerHTML = other;
+    $('hero-tee').innerHTML = teeSVG(PRODUCTS['seedhe-maut'], PRODUCTS['seedhe-maut'].name);
+  }
+
+  function renderMarquee(){
+    var items = ['DROP 01 LIVE', '₹599 PREPAID', 'COD NAHI HAI', 'SIZE S – XXL', 'PRINT ON DEMAND', 'QT STORE'];
+    var half = items.map(function(i){ return '<span>' + i + '</span><i>✦</i>'; }).join('');
+    $('marquee-track').innerHTML = half + half;
+  }
+
+  /* ---------- product / checkout state ---------- */
+  function renderProduct(){
+    var p = currentProduct;
+    $('crumb-product').textContent = p.name;
+    $('product-title').innerHTML = currentLang === 'en' ? p.titleEn : p.titleHi;
+    $('product-desc').textContent = currentLang === 'en' ? p.descEn : p.descHi;
+    $('product-tee').innerHTML = teeSVG(p, p.name);
+    document.title = 'QT Store — ' + p.name;
+    updateQtyUI();
+    renderCards();
+  }
+  function updateQtyUI(){
+    $('qty-out').textContent = currentQty;
+    $('qty-total').textContent = money(PRICE * currentQty);
+    renderSummary();
+  }
+  function renderSummary(){
+    var p = currentProduct;
+    $('sum-product').innerHTML = p.name + ' — Black, Size <b>' + currentSize + '</b>' +
+      (currentQty > 1 ? ' × ' + currentQty : '');
+    $('sum-amount').textContent = money(PRICE * currentQty);
+    $('sum-total').textContent = money(PRICE * currentQty) + ' + shipping';
+    updatePayUI();
+  }
+  function updatePayUI(){
+    var t = UI[currentLang];
+    $('pay-btn').textContent = RAZORPAY_PAYMENT_LINK
+      ? t.payLive.replace('{total}', (PRICE * currentQty).toLocaleString('en-IN'))
+      : t.payPending;
+    $('pay-note').innerHTML = RAZORPAY_PAYMENT_LINK ? t.noteLive : t.notePending;
+  }
+  function renderNoticeText(){
+    var t = UI[currentLang];
+    $('notice-title').textContent = noticeState === 'live' ? t.noticeLiveTitle : t.noticePendingTitle;
+    $('notice-text').textContent = noticeState === 'live' ? t.noticeLiveText : t.noticePendingText;
+  }
+
+  $('sizes').addEventListener('change', function(e){
+    if (e.target.name === 'size'){ currentSize = e.target.value; renderSummary(); }
+  });
+  $('qty-minus').addEventListener('click', function(){
+    if (currentQty > 1){ currentQty--; updateQtyUI(); }
+  });
+  $('qty-plus').addEventListener('click', function(){
+    if (currentQty < 5){ currentQty++; updateQtyUI(); }
+  });
+
+  var stage = $('stage');
+  function setView(zoomed){
+    stage.classList.toggle('zoomed', zoomed);
+    $('view-full').setAttribute('aria-pressed', String(!zoomed));
+    $('view-print').setAttribute('aria-pressed', String(zoomed));
+  }
+  $('view-full').addEventListener('click', function(){ setView(false); });
+  $('view-print').addEventListener('click', function(){ setView(true); });
+
+  /* ---------- language ---------- */
+  document.querySelectorAll('[data-en]').forEach(function(el){ el.dataset.hi = el.textContent; });
+  document.querySelectorAll('[data-en-html]').forEach(function(el){ el.dataset.hiHtml = el.innerHTML; });
+
+  function applyLanguage(lang){
+    currentLang = lang;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'hi-Latn';
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      el.textContent = lang === 'en' ? el.dataset.en : el.dataset.hi;
+    });
+    document.querySelectorAll('[data-en-html]').forEach(function(el){
+      el.innerHTML = lang === 'en' ? el.dataset.enHtml : el.dataset.hiHtml;
+    });
+    var btn = $('lang-btn');
+    btn.textContent = lang === 'en' ? 'Hinglish' : 'English';
+    btn.setAttribute('aria-label', lang === 'en' ? 'Switch language to Hinglish' : 'Switch language to English');
+    btn.setAttribute('aria-pressed', String(lang === 'en'));
+    renderProduct();
+    if (noticeState) renderNoticeText();
+    updateSticky();
+    updateTitle();
+  }
+  $('lang-btn').addEventListener('click', function(){
+    applyLanguage(currentLang === 'en' ? 'hi' : 'en');
+  });
+
+  /* ---------- routing (multi-page feel, one file) ---------- */
+  var VIEWS = ['home', 'shop', 'product', 'checkout', 'about', 'faq', 'contact'];
+  var currentView = 'home';
+  function updateTitle(){
+    if (currentView === 'product') document.title = 'QT Store — ' + currentProduct.name;
+    else document.title = UI[currentLang].titles[currentView] || 'QT Store';
+  }
+  function updateSticky(){
+    /* sticky bar: shop par le jao, product par seedha checkout, checkout par chhupao */
+    var bar = $('sticky-bar'), cta = $('sticky-cta');
+    bar.classList.toggle('hidden', currentView === 'checkout' || currentView === 'contact');
+    if (currentView === 'product'){
+      cta.href = '#/checkout';
+      cta.textContent = currentLang === 'en' ? 'Order now' : 'Order karo';
+    } else {
+      cta.href = '#/shop';
+      cta.textContent = currentLang === 'en' ? 'Shop now' : 'Shop dekho';
+    }
+  }
+  function route(){
+    var hash = location.hash.replace(/^#\/?/, '');
+    var parts = hash.split('/');
+    var view = parts[0] || 'home';
+    if (VIEWS.indexOf(view) === -1) view = 'home';
+    if (view === 'product'){
+      var p = PRODUCTS[parts[1]];
+      if (p){ currentProduct = p; renderProduct(); }
+      else view = 'shop';
+    }
+    currentView = view;
+    VIEWS.forEach(function(v){
+      $('view-' + v).classList.toggle('active', v === view);
+    });
+    document.querySelectorAll('[data-nav]').forEach(function(a){
+      var nav = a.dataset.nav;
+      var active = nav === view || (nav === 'shop' && (view === 'product' || view === 'checkout'));
+      if (active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    $('main-nav').classList.remove('open');
+    $('menu-btn').setAttribute('aria-expanded', 'false');
+    updateSticky();
+    if (view === 'checkout') renderSummary();
+    updateTitle();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  $('menu-btn').addEventListener('click', function(){
+    var nav = $('main-nav');
+    var open = nav.classList.toggle('open');
+    $('menu-btn').setAttribute('aria-expanded', String(open));
+  });
+
+  /* ---------- checkout ---------- */
+  function setErr(inputId, errId, bad){
+    $(inputId).setAttribute('aria-invalid', String(bad));
+    $(errId).classList.toggle('show', bad);
+    return !bad;
+  }
+  function validate(){
+    var d = {
+      name: $('f-name').value.trim(),
+      phone: $('f-phone').value.replace(/[\s-]/g, '').replace(/^\+91/, ''),
+      address: $('f-address').value.trim(),
+      city: $('f-city').value.trim(),
+      pin: $('f-pin').value.trim(),
+      state: $('f-state').value.trim()
+    };
+    var checks = [
+      ['f-name', 'e-name', d.name.length < 3],
+      ['f-phone', 'e-phone', !/^[6-9]\d{9}$/.test(d.phone)],
+      ['f-address', 'e-address', d.address.length < 10],
+      ['f-city', 'e-city', d.city.length < 2],
+      ['f-pin', 'e-pin', !/^\d{6}$/.test(d.pin)],
+      ['f-state', 'e-state', d.state.length < 2]
+    ];
+    var ok = true, firstBad = null;
+    checks.forEach(function(c){
+      if (!setErr(c[0], c[1], c[2])){ ok = false; if (!firstBad) firstBad = c[0]; }
+    });
+    if (firstBad) $(firstBad).focus();
+    return ok ? d : null;
+  }
+  ['f-name','f-phone','f-address','f-city','f-pin','f-state'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      $(id).removeAttribute('aria-invalid');
+      var err = $('e-' + id.slice(2));
+      if (err) err.classList.remove('show');
+    });
+  });
+
+  function copyText(text, okEl){
+    function done(){ okEl.hidden = false; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  $('pay-btn').addEventListener('click', function(){
+    var d = validate();
+    if (!d){ $('notice').classList.remove('show'); return; }
+    var ref = 'QT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    var summary =
+      'QT Store Order ' + ref + '\n' +
+      'Product: ' + currentProduct.name + ' (Black)\n' +
+      'Size: ' + currentSize + '\n' +
+      'Quantity: ' + currentQty + '\n' +
+      'Amount: ' + money(PRICE * currentQty) + ' + shipping (prepaid)\n' +
+      'Name: ' + d.name + '\n' +
+      'Phone: ' + d.phone + '\n' +
+      'Address: ' + d.address + ', ' + d.city + ', ' + d.state + ' - ' + d.pin;
+    noticeState = RAZORPAY_PAYMENT_LINK ? 'live' : 'pending';
+    renderNoticeText();
+    $('notice-body').textContent = summary;
+    $('notice').classList.add('show');
+    $('copy-ok').hidden = true;
+    $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (RAZORPAY_PAYMENT_LINK) window.open(RAZORPAY_PAYMENT_LINK, '_blank');
+  });
+  $('copy-btn').addEventListener('click', function(){
+    copyText($('notice-body').textContent, $('copy-ok'));
+  });
+
+  /* ---------- contact message builder ---------- */
+  $('contact-copy').addEventListener('click', function(){
+    var msg = $('c-msg').value.trim();
+    if (msg.length < 3){
+      $('e-cmsg').classList.add('show');
+      $('c-msg').focus();
+      return;
+    }
+    $('e-cmsg').classList.remove('show');
+    var lines = ['QT Store message'];
+    if ($('c-name').value.trim()) lines.push('Name: ' + $('c-name').value.trim());
+    if ($('c-ref').value.trim()) lines.push('Order ref: ' + $('c-ref').value.trim());
+    lines.push(msg);
+    copyText(lines.join('\n'), $('contact-ok'));
+  });
+
+  /* ---------- init ---------- */
+  if (!RAZORPAY_PAYMENT_LINK) $('pending-banner').classList.add('show');
+  renderMarquee();
+  applyLanguage('hi');
+  route();
+</script>
+</body>
+</html>
