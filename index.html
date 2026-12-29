@@ -505,7 +505,7 @@
     <div class="page-head">
       <p class="kicker" data-en="Checkout · Prepaid">Checkout · Prepaid</p>
       <h1 data-en-html="delivery <span class='hl'>details</span>">delivery <span class="hl">details</span></h1>
-      <p data-en="Fill this in, pay through Razorpay, and your tee goes to print. Double-check the address and PIN code.">Ye bharo, Razorpay se pay karo, tee print par chali jayegi. Address aur PIN code dhyaan se check karna.</p>
+      <p data-en="Fill this in and tap Pay — your order details are sent to the store first, then Razorpay opens for payment. Double-check the address and PIN code.">Ye bharo aur Pay dabao — pehle tumhari order details store ko bhej di jayengi, phir payment ke liye Razorpay khulega. Address aur PIN code dhyaan se check karna.</p>
     </div>
     <div class="order">
       <form id="order-form" novalidate>
@@ -517,6 +517,10 @@
           <label class="field"><span data-en="Mobile number (10 digits)">Mobile number (10 digit)</span>
             <input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="e.g. 9876543210">
             <span class="err" id="e-phone" data-en="Enter a valid 10-digit mobile number.">Sahi 10-digit mobile number likho.</span>
+          </label>
+          <label class="field full"><span data-en="Email">Email</span>
+            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="e.g. you@gmail.com">
+            <span class="err" id="e-email" data-en="Enter a valid email address.">Sahi email likho.</span>
           </label>
           <label class="field full"><span data-en="Full address">Poora address</span>
             <textarea id="f-address" name="address" autocomplete="street-address" placeholder="House no., street, area, landmark"></textarea>
@@ -618,7 +622,7 @@
       </details>
       <details>
         <summary data-en="What happens after I pay?">Payment ke baad kya hoga?</summary>
-        <p data-en="Send your order details (design, size and address) to the store after paying — the checkout page prepares them for you to copy. Then your tee goes to print and dispatch.">Payment ke baad apni order details (design, size aur address) store ko bhej dena — checkout page woh details copy karne ke liye ready kar deta hai. Phir tee print aur dispatch par chali jati hai.</p>
+        <p data-en="Your order details (design, size and address) are sent to the store automatically when you tap Pay, then Razorpay opens for payment. After payment your tee goes to print and dispatch.">Pay dabate hi tumhari order details (design, size aur address) store ko apne aap bhej di jati hain, phir payment ke liye Razorpay khulta hai. Payment ke baad tee print aur dispatch par chali jati hai.</p>
       </details>
       <details>
         <summary data-en="What if I pick the wrong size?">Size galat ho gaya toh?</summary>
@@ -644,7 +648,7 @@
         <a href="#/checkout"><div class="step">
           <span class="num">✓</span>
           <h3 data-en="Just paid?">Payment kar diya?</h3>
-          <p data-en="Copy your order details from the checkout page and send them to the store so printing can start.">Checkout page par apni order details copy karke store ko bhej do, taaki print shuru ho sake.</p>
+          <p data-en="Your order details are sent to the store automatically at checkout. If something looks wrong, message us with your order reference.">Checkout par tumhari order details store ko apne aap bhej di jati hain. Kuch gadbad lage toh order reference ke saath message kar do.</p>
         </div></a>
         <a href="#/shop"><div class="step">
           <span class="num">→</span>
@@ -732,6 +736,7 @@
      aur "orders live nahi hain" wala banner hat jayega.
      ============================================================ */
   var RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/L5VpK9kd";
+  var FORMSPREE_ENDPOINT = "https://formspree.io/f/xyejookq";
   var PRICE = 599;
 
   var PRODUCTS = {
@@ -775,10 +780,13 @@
       viewTee: 'Tee dekho', perTee: 'prepaid · COD nahi',
       payLive: 'Pay ₹{total} · Razorpay',
       payPending: 'Order details ready karo',
-      noteLive: 'UPI / card / netbanking — payment <b>Razorpay</b> ke secure page par hoga.',
+      noteLive: 'Pay dabane par order details store ko bhej di jayengi, phir payment <b>Razorpay</b> ke secure page par hoga (UPI / card / netbanking).',
+      sending: 'Order bhej rahe hain…',
       notePending: 'Payment <b>Razorpay</b> se hoga — link add hote hi ye button seedha payment page par le jayega.',
-      noticeLiveTitle: 'Razorpay par ja rahe ho…',
-      noticeLiveText: 'Payment ke baad ye order details store ko bhej dena (design, size aur address isme hai). Agar page nahi khula, toh pay button dobara dabao.',
+      noticeLiveTitle: 'Order details bhej di gayi ✓',
+      noticeLiveText: 'Tumhari order details store ko mil gayi hain. Razorpay ka payment page naye tab me khul raha hai — wahan payment poora karo. Agar page nahi khula, toh pay button dobara dabao.',
+      noticeFailTitle: 'Razorpay par ja rahe ho…',
+      noticeFailText: 'Order details apne aap nahi bhej paaye. Payment ke baad ye details copy karke store ko DM kar dena, taaki print shuru ho sake.',
       noticePendingTitle: 'Payment abhi live nahi hai',
       noticePendingText: 'Store ka Razorpay payment link abhi add nahi hua hai, isliye paisa abhi nahi liya ja sakta. Tumhari order details ready hain — copy karke rakh lo, payment live hote hi yehi details kaam aayengi.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
@@ -788,10 +796,13 @@
       viewTee: 'View tee', perTee: 'prepaid · no COD',
       payLive: 'Pay ₹{total} · Razorpay',
       payPending: 'Prepare order details',
-      noteLive: "UPI / card / netbanking — payment happens on <b>Razorpay's</b> secure page.",
+      noteLive: "When you tap Pay, your order details are sent to the store first, then payment happens on <b>Razorpay's</b> secure page (UPI / card / netbanking).",
+      sending: 'Sending your order…',
       notePending: 'Payment will be through <b>Razorpay</b> — once the link is added, this button will take you straight to the payment page.',
-      noticeLiveTitle: 'Taking you to Razorpay…',
-      noticeLiveText: "After payment, send these order details to the store (they include design, size and address). If the page didn't open, tap the pay button again.",
+      noticeLiveTitle: 'Order details sent ✓',
+      noticeLiveText: "The store has your order details. Razorpay's payment page is opening in a new tab — complete your payment there. If it didn't open, tap the pay button again.",
+      noticeFailTitle: 'Taking you to Razorpay…',
+      noticeFailText: "We couldn't send your order details automatically. After payment, copy these details and DM them to the store so printing can start.",
       noticePendingTitle: "Payment isn't live yet",
       noticePendingText: "The store's Razorpay payment link hasn't been added yet, so payment can't be taken right now. Your order details are ready — copy and keep them; they'll work as soon as payment goes live.",
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
@@ -880,8 +891,9 @@
   }
   function renderNoticeText(){
     var t = UI[currentLang];
-    $('notice-title').textContent = noticeState === 'live' ? t.noticeLiveTitle : t.noticePendingTitle;
-    $('notice-text').textContent = noticeState === 'live' ? t.noticeLiveText : t.noticePendingText;
+    if (noticeState === 'failed'){ $('notice-title').textContent = t.noticeFailTitle; $('notice-text').textContent = t.noticeFailText; }
+    else if (noticeState === 'live'){ $('notice-title').textContent = t.noticeLiveTitle; $('notice-text').textContent = t.noticeLiveText; }
+    else { $('notice-title').textContent = t.noticePendingTitle; $('notice-text').textContent = t.noticePendingText; }
   }
 
   $('sizes').addEventListener('change', function(e){
@@ -993,6 +1005,7 @@
     var d = {
       name: $('f-name').value.trim(),
       phone: $('f-phone').value.replace(/[\s-]/g, '').replace(/^\+91/, ''),
+      email: $('f-email').value.trim(),
       address: $('f-address').value.trim(),
       city: $('f-city').value.trim(),
       pin: $('f-pin').value.trim(),
@@ -1001,6 +1014,7 @@
     var checks = [
       ['f-name', 'e-name', d.name.length < 3],
       ['f-phone', 'e-phone', !/^[6-9]\d{9}$/.test(d.phone)],
+      ['f-email', 'e-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)],
       ['f-address', 'e-address', d.address.length < 10],
       ['f-city', 'e-city', d.city.length < 2],
       ['f-pin', 'e-pin', !/^\d{6}$/.test(d.pin)],
@@ -1013,7 +1027,7 @@
     if (firstBad) $(firstBad).focus();
     return ok ? d : null;
   }
-  ['f-name','f-phone','f-address','f-city','f-pin','f-state'].forEach(function(id){
+  ['f-name','f-phone','f-email','f-address','f-city','f-pin','f-state'].forEach(function(id){
     $(id).addEventListener('input', function(){
       $(id).removeAttribute('aria-invalid');
       var err = $('e-' + id.slice(2));
@@ -1038,23 +1052,58 @@
   $('pay-btn').addEventListener('click', function(){
     var d = validate();
     if (!d){ $('notice').classList.remove('show'); return; }
+    var btn = $('pay-btn');
+    if (btn.disabled) return;
     var ref = 'QT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    var total = PRICE * currentQty;
     var summary =
       'QT Store Order ' + ref + '\n' +
-      'Product: Drop ' + currentProduct.drop + ' · ' + currentProduct.name + ' (Black)\n' +
+      'Product: Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)\n' +
       'Size: ' + currentSize + '\n' +
       'Quantity: ' + currentQty + '\n' +
-      'Amount: ' + money(PRICE * currentQty) + ' + shipping (prepaid)\n' +
+      'Amount: ' + money(total) + ' + shipping (prepaid)\n' +
       'Name: ' + d.name + '\n' +
       'Phone: ' + d.phone + '\n' +
+      'Email: ' + d.email + '\n' +
       'Address: ' + d.address + ', ' + d.city + ', ' + d.state + ' - ' + d.pin;
-    noticeState = RAZORPAY_PAYMENT_LINK ? 'live' : 'pending';
-    renderNoticeText();
     $('notice-body').textContent = summary;
-    $('notice').classList.add('show');
     $('copy-ok').hidden = true;
-    $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    if (RAZORPAY_PAYMENT_LINK) window.open(RAZORPAY_PAYMENT_LINK, '_blank');
+    /* Popup blocker se bachne ke liye tab abhi kholo, Razorpay par POST ke baad bhejo */
+    var payTab = RAZORPAY_PAYMENT_LINK ? window.open('', '_blank') : null;
+    btn.disabled = true;
+    btn.textContent = UI[currentLang].sending;
+    function finish(sent){
+      btn.disabled = false;
+      updatePayUI();
+      noticeState = !RAZORPAY_PAYMENT_LINK ? 'pending' : (sent ? 'live' : 'failed');
+      renderNoticeText();
+      $('notice').classList.add('show');
+      $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (RAZORPAY_PAYMENT_LINK){
+        if (payTab && !payTab.closed) payTab.location.assign(RAZORPAY_PAYMENT_LINK);
+        else window.open(RAZORPAY_PAYMENT_LINK, '_blank');
+      }
+    }
+    fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        _subject: 'QT Store Order ' + ref + ' \u2014 Drop ' + currentProduct.drop + ', Size ' + currentSize,
+        order_ref: ref,
+        design: 'Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)',
+        size: currentSize,
+        quantity: currentQty,
+        total: money(total) + ' + shipping (prepaid)',
+        name: d.name,
+        phone: d.phone,
+        email: d.email,
+        address: d.address,
+        city: d.city,
+        state: d.state,
+        pincode: d.pin,
+        message: summary
+      })
+    }).then(function(res){ finish(res.ok); }, function(){ finish(false); });
   });
   $('copy-btn').addEventListener('click', function(){
     copyText($('notice-body').textContent, $('copy-ok'));
