@@ -234,7 +234,9 @@
     font-family:"Archivo",sans-serif; font-size:1rem; font-weight:500; letter-spacing:0; text-transform:none;
   }
   label.field textarea{min-height:84px; resize:vertical}
-  label.field input[aria-invalid="true"],label.field textarea[aria-invalid="true"]{border-color:var(--err)}
+  label.field input[aria-invalid="true"],label.field textarea[aria-invalid="true"],label.field select[aria-invalid="true"]{border-color:var(--err)}
+  .hint{display:block; color:var(--muted); font-size:.82rem; font-weight:600; margin-top:6px; letter-spacing:0; text-transform:none; font-family:"Archivo",sans-serif}
+  .hint.ok{color:var(--ok)}
   .err{display:none; color:var(--err); font-size:.85rem; font-weight:600; margin-top:6px; letter-spacing:0; text-transform:none; font-family:"Archivo",sans-serif}
   .err.show{display:block}
   .summary{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:22px}
@@ -601,7 +603,7 @@
     <div class="page-head">
       <p class="kicker" data-en="Checkout · Prepaid">Checkout · Prepaid</p>
       <h1 data-en-html="delivery <span class='hl'>details</span>">delivery <span class="hl">details</span></h1>
-      <p data-en="Fill this in and tap Pay — your order details are sent to the store first, then Razorpay opens for payment. Double-check the address and PIN code.">Ye bharo aur Pay dabao — pehle tumhari order details store ko bhej di jayengi, phir payment ke liye Razorpay khulega. Address aur PIN code dhyaan se check karna.</p>
+      <p data-en="Fill this in and tap Pay — your order details are sent to the store first, then Razorpay opens for payment. Enter your PIN code and city + state fill in automatically. Double-check the address.">Ye bharo aur Pay dabao — pehle tumhari order details store ko bhej di jayengi, phir payment ke liye Razorpay khulega. PIN code dalte hi city aur state apne aap bhar jayenge. Address dhyaan se check karna.</p>
     </div>
     <div class="order">
       <form id="order-form" novalidate>
@@ -622,17 +624,38 @@
             <textarea id="f-address" name="address" autocomplete="street-address" placeholder="House no., street, area, landmark"></textarea>
             <span class="err" id="e-address" data-en="Enter your full address, including a landmark.">Poora address likho, landmark ke saath.</span>
           </label>
+          <label class="field"><span data-en="PIN code (6 digits)">PIN code (6 digit)</span>
+            <input id="f-pin" name="pin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit PIN code">
+            <span class="hint" id="pin-hint" aria-live="polite"></span>
+            <span class="err" id="e-pin" data-en="Enter a valid 6-digit PIN code.">Sahi 6-digit PIN code likho.</span>
+          </label>
           <label class="field"><span data-en="City">City</span>
             <input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="Apni city">
             <span class="err" id="e-city" data-en="Enter your city.">City likho.</span>
           </label>
-          <label class="field"><span data-en="PIN code (6 digits)">PIN code (6 digit)</span>
-            <input id="f-pin" name="pin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit PIN code">
-            <span class="err" id="e-pin" data-en="Enter a valid 6-digit PIN code.">Sahi 6-digit PIN code likho.</span>
-          </label>
           <label class="field full"><span data-en="State">State</span>
-            <input id="f-state" name="state" type="text" autocomplete="address-level1" placeholder="Apna state">
-            <span class="err" id="e-state" data-en="Enter your state.">State likho.</span>
+            <select id="f-state" name="state" autocomplete="address-level1">
+              <option value="" data-en="Choose your state">Apna state choose karo</option>
+              <optgroup label="States">
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+                <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+                <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+                <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+                <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+                <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+                <option>West Bengal</option>
+              </optgroup>
+              <optgroup label="Union Territories">
+                <option>Andaman and Nicobar Islands</option><option>Chandigarh</option>
+                <option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option>
+                <option>Jammu and Kashmir</option><option>Ladakh</option>
+                <option>Lakshadweep</option><option>Puducherry</option>
+              </optgroup>
+            </select>
+            <span class="err" id="e-state" data-en="Choose your state.">State choose karo.</span>
           </label>
         </div>
       </form>
@@ -875,6 +898,10 @@
       noticeLive: 'Details bhej di gayi — payment abhi baki hai. Razorpay page par payment poora karo; order payment ke baad hi confirm hoga.',
       noticeFail: 'Payment abhi baki hai — Razorpay page par payment poora karo; order payment ke baad hi confirm hoga. Details bhej nahi paaye, payment ke baad store ko DM kar dena.',
       noticePending: 'Payment abhi live nahi hai — order abhi confirm nahi hua hai.',
+      pinIdle: 'PIN dalte hi city + state apne aap bhar jayenge.',
+      pinLoading: 'PIN se city + state dhoondh rahe hain…',
+      pinDone: 'City + state bhar diya ✓ Galat lage toh badal lo.',
+      pinFail: 'Is PIN se city/state nahi mila — neeche khud bhar lo.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
                 faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
     },
@@ -888,6 +915,10 @@
       noticeLive: 'Details sent — payment is still pending. Complete payment on the Razorpay page; your order is confirmed only after payment.',
       noticeFail: "Payment is still pending — complete it on the Razorpay page; your order is confirmed only after payment. We couldn't send your details, so DM the store after paying.",
       noticePending: "Payment isn't live yet — your order is not confirmed.",
+      pinIdle: 'Enter PIN and city + state fill in automatically.',
+      pinLoading: 'Finding city + state from your PIN…',
+      pinDone: 'City + state filled ✓ Change them if needed.',
+      pinFail: "Couldn't find city/state for this PIN — fill them in below.",
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About',
                 faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
     }
@@ -1003,6 +1034,7 @@
     btn.setAttribute('aria-pressed', String(lang === 'en'));
     renderProduct();
     renderMarquee();
+    renderPinHint();
     if (noticeState) renderNoticeText();
     updateSticky();
     updateTitle();
@@ -1103,6 +1135,92 @@
       if (err) err.classList.remove('show');
     });
   });
+  $('f-state').addEventListener('change', function(){
+    $('f-state').removeAttribute('aria-invalid');
+    $('e-state').classList.remove('show');
+  });
+
+  /* ---------- PIN code se city + state autofill ---------- */
+  var pinHintState = 'idle'; /* idle | loading | done | fail */
+  var lastPinLookedUp = '';
+  function renderPinHint(){
+    var t = UI[currentLang], el = $('pin-hint');
+    if (!el) return;
+    el.textContent = pinHintState === 'loading' ? t.pinLoading
+      : pinHintState === 'done' ? t.pinDone
+      : pinHintState === 'fail' ? t.pinFail : t.pinIdle;
+    el.classList.toggle('ok', pinHintState === 'done');
+  }
+  var STATE_ALIASES = {
+    'orissa': 'Odisha', 'uttaranchal': 'Uttarakhand',
+    'nct of delhi': 'Delhi', 'delhi nct': 'Delhi', 'new delhi': 'Delhi',
+    'jammu & kashmir': 'Jammu and Kashmir', 'j&k': 'Jammu and Kashmir',
+    'andaman & nicobar islands': 'Andaman and Nicobar Islands',
+    'andaman and nicobar': 'Andaman and Nicobar Islands',
+    'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu',
+    'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu',
+    'pondicherry': 'Puducherry'
+  };
+  function matchStateOption(apiState){
+    var key = String(apiState || '').trim().toLowerCase();
+    if (!key) return '';
+    if (STATE_ALIASES[key]) return STATE_ALIASES[key];
+    var opts = $('f-state').options;
+    for (var i = 0; i < opts.length; i++){
+      if (opts[i].value && opts[i].value.toLowerCase() === key) return opts[i].value;
+    }
+    return '';
+  }
+  function titleCase(s){
+    return String(s || '').trim().toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  }
+  function lookupPin(pin){
+    pinHintState = 'loading'; renderPinHint();
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 7000) : null;
+    fetch('https://api.postalpincode.in/pincode/' + pin,
+          controller ? { signal: controller.signal } : undefined)
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if (timer) clearTimeout(timer);
+        if ($('f-pin').value.trim() !== pin) return; /* PIN badal gaya, purana jawab chhodo */
+        var po = data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice[0];
+        if (!po){ pinHintState = 'fail'; renderPinHint(); return; }
+        var city = titleCase(po.District || po.Block || po.Name);
+        var state = matchStateOption(po.State);
+        if (city){
+          $('f-city').value = city;
+          $('f-city').removeAttribute('aria-invalid');
+          $('e-city').classList.remove('show');
+        }
+        if (state){
+          $('f-state').value = state;
+          $('f-state').removeAttribute('aria-invalid');
+          $('e-state').classList.remove('show');
+        }
+        pinHintState = (city || state) ? 'done' : 'fail';
+        renderPinHint();
+      })
+      .catch(function(){
+        if (timer) clearTimeout(timer);
+        if ($('f-pin').value.trim() !== pin) return;
+        lastPinLookedUp = ''; /* net wapas aaye toh dobara try ho sake */
+        pinHintState = 'fail'; renderPinHint();
+      });
+  }
+  $('f-pin').addEventListener('input', function(){
+    var pin = $('f-pin').value.replace(/\D/g, '').slice(0, 6);
+    if ($('f-pin').value !== pin) $('f-pin').value = pin;
+    if (pin.length < 6){
+      lastPinLookedUp = '';
+      if (pinHintState !== 'idle'){ pinHintState = 'idle'; renderPinHint(); }
+      return;
+    }
+    if (pin === lastPinLookedUp) return;
+    lastPinLookedUp = pin;
+    lookupPin(pin);
+  });
+  renderPinHint();
 
   function copyText(text, okEl){
     function done(){ okEl.hidden = false; }
