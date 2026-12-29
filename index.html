@@ -250,6 +250,11 @@
   .pay-note b{color:var(--ink)}
   .notice{display:none; margin:14px 0 0; text-align:center; font-weight:700; font-size:.93rem}
   .notice.show{display:block}
+  .notice.fail{color:var(--err); border:2px solid var(--err); padding:12px 14px; text-align:left}
+  .notice-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; margin:12px 0 0}
+  .notice-actions[hidden],.notice-actions [hidden]{display:none!important}
+  .notice-actions .btn{min-height:46px; padding:9px 18px; font-size:.88rem}
+  .pay-btn:disabled{opacity:.65; cursor:wait}
   .copy-ok{color:var(--ok); font-weight:700; font-size:.9rem; margin-left:10px}
 
   /* ---------- about / contact / faq ---------- */
@@ -671,6 +676,11 @@
         <p class="pay-note" id="pay-note"></p>
 
         <p class="notice" id="notice" role="status"></p>
+        <p class="notice-actions" id="notice-actions" hidden>
+          <a class="btn ghost" id="razorpay-fallback" href="#" target="_blank" rel="noopener" data-en="Razorpay didn't open? Tap here">Razorpay nahi khula? Yahan tap karo</a>
+          <button type="button" class="btn ghost" id="copy-order" data-en="Copy order details for DM">Order details copy karo (DM ke liye)</button>
+          <span class="copy-ok" id="copy-order-ok" hidden>Copied ✓</span>
+        </p>
       </aside>
     </div>
   </section>
@@ -881,6 +891,11 @@
   var currentProduct = PRODUCTS['seedhe-maut'];
   var currentSize = 'L';
   var noticeState = null;
+  var payState = 'idle'; /* idle | sending | sent | failed */
+  var payRedirectTimer = null;
+  var lastOrderSummary = '';
+  var lastOrderRef = '';
+  var lastOrderFingerprint = '';
 
   var UI = {
     hi: {
@@ -889,9 +904,12 @@
       payPending: 'Order details ready karo',
       noteLive: 'Pay dabane par order details store ko bhej di jayengi, phir payment <b>Razorpay</b> ke secure page par hoga (UPI / card / netbanking).',
       sending: 'Order bhej rahe hain…',
+      retry: 'Dobara try karo · Pay ₹{total}',
+      opening: 'Razorpay khul raha hai…',
       notePending: 'Payment <b>Razorpay</b> se hoga — link add hote hi ye button seedha payment page par le jayega.',
-      noticeLive: 'Bas ek step baki! Details save ho gayi, Razorpay par payment kar do, tee tumhari. Payment ho gaya hai toh order confirm ka email/WhatsApp message aa jayega.',
-      noticeFail: 'Bas ek step baki! Razorpay par payment kar do, tee tumhari. Details bhej nahi paaye, payment ke baad store ko ek DM kar dena, bas.',
+      noticeSending: 'Details bhej rahe hain… bas kuch second, page band mat karo.',
+      noticeLive: 'Bas ek step baki! Details save ho gayi, Razorpay khul raha hai — payment kar do, tee tumhari. Payment ho gaya hai toh order confirm ka email/WhatsApp message aa jayega.',
+      noticeFail: 'Details bhej nahi paaye, isliye payment page nahi khola. Net check karke “Dobara try karo” dabao — tumhari details form me safe hain. Phir bhi na ho toh order details copy karke store ko DM kar do.',
       noticePending: 'Payment abhi live nahi hai — order abhi confirm nahi hua hai.',
       pinIdle: 'PIN dalte hi city + state apne aap bhar jayenge.',
       pinLoading: 'PIN se city + state dhoondh rahe hain…',
@@ -906,9 +924,12 @@
       payPending: 'Prepare order details',
       noteLive: "When you tap Pay, your order details are sent to the store first, then payment happens on <b>Razorpay's</b> secure page (UPI / card / netbanking).",
       sending: 'Sending your order…',
+      retry: 'Try again · Pay ₹{total}',
+      opening: 'Opening Razorpay…',
       notePending: 'Payment will be through <b>Razorpay</b> — once the link is added, this button will take you straight to the payment page.',
-      noticeLive: 'Almost done! Your details are saved. Just complete payment on Razorpay and your tee is yours. If payment is done, your order confirmation will arrive by email/WhatsApp.',
-      noticeFail: "Almost done! Just complete payment on Razorpay and your tee is yours. We couldn't send your details, so drop the store a DM after paying.",
+      noticeSending: 'Sending your details… just a few seconds, please keep this page open.',
+      noticeLive: 'Almost done! Your details are saved and Razorpay is opening — complete payment and your tee is yours. If payment is done, your order confirmation will arrive by email/WhatsApp.',
+      noticeFail: "We couldn't send your details, so the payment page was not opened. Check your connection and tap “Try again” — your details are safe in the form. If it still fails, copy your order details and DM the store.",
       noticePending: "Payment isn't live yet — your order is not confirmed.",
       pinIdle: 'Enter PIN and city + state fill in automatically.',
       pinLoading: 'Finding city + state from your PIN…',
@@ -986,16 +1007,22 @@
     updatePayUI();
   }
   function updatePayUI(){
-    var t = UI[currentLang];
-    $('pay-btn').textContent = RAZORPAY_PAYMENT_LINK
-      ? t.payLive.replace('{total}', PRICE.toLocaleString('en-IN'))
+    var t = UI[currentLang], btn = $('pay-btn');
+    var total = PRICE.toLocaleString('en-IN');
+    btn.textContent = payState === 'sending' ? t.sending
+      : payState === 'sent' ? t.opening
+      : payState === 'failed' ? t.retry.replace('{total}', total)
+      : RAZORPAY_PAYMENT_LINK ? t.payLive.replace('{total}', total)
       : t.payPending;
+    btn.disabled = (payState === 'sending' || payState === 'sent');
     $('pay-note').innerHTML = RAZORPAY_PAYMENT_LINK ? t.noteLive : t.notePending;
   }
   function renderNoticeText(){
     var t = UI[currentLang];
     $('notice').textContent = noticeState === 'failed' ? t.noticeFail
+      : noticeState === 'sending' ? t.noticeSending
       : noticeState === 'live' ? t.noticeLive : t.noticePending;
+    $('notice').classList.toggle('fail', noticeState === 'failed');
   }
 
   $('sizes').addEventListener('change', function(e){
@@ -1231,58 +1258,149 @@
     }
   }
 
+  /* Checkout flow: pehle Formspree POST pakka complete karo, tabhi Razorpay.
+     Blank tab pehle kholne se mobile par wo tab saamne aa jata hai aur
+     peeche wali request ruk/fail ho sakti hai — payment ho jata tha,
+     details nahi jaati thi. Isliye: koi blank tab nahi, POST fail ho toh
+     payment page bilkul nahi khulega, retry/DM ka saaf message dikhega.
+     Success par Razorpay isi tab me khulta hai (popup blocker ka jhanjhat
+     nahi, mobile Safari par bhi pakka), saath me manual link bhi rehta hai. */
+  function postOrder(payload, attempt){
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 12000) : null;
+    var opts = {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    };
+    if (controller) opts.signal = controller.signal;
+    function retryOrFail(){
+      if (attempt >= 2) return false;
+      /* Ek automatic retry, same order_ref ke saath — pehli request
+         asal me pahunch gayi ho toh duplicate email same ref se pehchana
+         jayega; order kho jaane se duplicate kahin behtar hai. */
+      return new Promise(function(resolve){ setTimeout(resolve, 1500); })
+        .then(function(){ return postOrder(payload, attempt + 1); });
+    }
+    return fetch(FORMSPREE_ENDPOINT, opts).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (res.ok) return true;
+      /* 5xx / rate-limit par retry; baaki 4xx par wahi payload dobara
+         bhejne se kuch nahi hoga, seedha fail dikhao. */
+      if (res.status >= 500 || res.status === 429) return retryOrFail();
+      return false;
+    }, function(){
+      if (timer) clearTimeout(timer);
+      return retryOrFail();
+    });
+  }
+
   $('pay-btn').addEventListener('click', function(){
+    if (payState === 'sending' || payState === 'sent') return;
     var d = validate();
-    if (!d){ $('notice').classList.remove('show'); return; }
-    var btn = $('pay-btn');
-    if (btn.disabled) return;
-    var ref = 'QT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    if (!d){
+      noticeState = null;
+      $('notice').classList.remove('show');
+      $('notice-actions').hidden = true;
+      return;
+    }
+    /* Same details dobara bhejo toh wahi order_ref rakho (dedupe ke liye) */
+    var fingerprint = JSON.stringify([currentProduct.slug, currentSize, d]);
+    if (fingerprint !== lastOrderFingerprint || !lastOrderRef){
+      lastOrderRef = 'QT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      lastOrderFingerprint = fingerprint;
+    }
+    var ref = lastOrderRef;
     var total = PRICE;
     var summary =
       'QT Store Order ' + ref + '\n' +
-      'Product: Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)\n' +
+      'Product: Drop ' + currentProduct.drop + ' · ' + currentProduct.name + ' (Black)\n' +
       'Size: ' + currentSize + '\n' +
       'Amount: ' + money(total) + ' (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)\n' +
       'Name: ' + d.name + '\n' +
       'Phone: ' + d.phone + '\n' +
       'Email: ' + d.email + '\n' +
       'Address: ' + d.address + ', ' + d.city + ', ' + d.state + ' - ' + d.pin;
-    /* Popup blocker se bachne ke liye tab abhi kholo, Razorpay par POST ke baad bhejo */
-    var payTab = RAZORPAY_PAYMENT_LINK ? window.open('', '_blank') : null;
-    btn.disabled = true;
-    btn.textContent = UI[currentLang].sending;
-    function finish(sent){
-      btn.disabled = false;
+    lastOrderSummary = summary;
+
+    payState = 'sending';
+    noticeState = 'sending';
+    updatePayUI();
+    renderNoticeText();
+    $('notice').classList.add('show');
+    $('notice-actions').hidden = true;
+    $('copy-order-ok').hidden = true;
+
+    postOrder({
+      _subject: 'PAYMENT PENDING - QT Store Order ' + ref + ' — Drop ' + currentProduct.drop + ', Size ' + currentSize,
+      order_ref: ref,
+      design: 'Drop ' + currentProduct.drop + ' · ' + currentProduct.name + ' (Black)',
+      size: currentSize,
+      total: money(total) + ' (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)',
+      name: d.name,
+      phone: d.phone,
+      email: d.email,
+      address: d.address,
+      city: d.city,
+      state: d.state,
+      pincode: d.pin,
+      message: summary
+    }, 1).then(function(sent){
+      if (!sent){
+        /* Details nahi gayi toh payment page NAHI khulega — warna paisa
+           aa jayega aur order ki details kahin nahi hongi. Form bhara
+           rehta hai, customer ek tap me dobara try kar sakta hai. */
+        payState = 'failed';
+        noticeState = 'failed';
+        updatePayUI();
+        renderNoticeText();
+        $('notice').classList.add('show');
+        $('razorpay-fallback').hidden = true;
+        $('copy-order').hidden = false;
+        $('notice-actions').hidden = false;
+        $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      if (!RAZORPAY_PAYMENT_LINK){
+        payState = 'idle';
+        noticeState = 'pending';
+        updatePayUI();
+        renderNoticeText();
+        $('notice').classList.add('show');
+        return;
+      }
+      payState = 'sent';
+      noticeState = 'live';
       updatePayUI();
-      noticeState = !RAZORPAY_PAYMENT_LINK ? 'pending' : (sent ? 'live' : 'failed');
       renderNoticeText();
       $('notice').classList.add('show');
+      $('copy-order').hidden = true;
+      var fallback = $('razorpay-fallback');
+      fallback.href = RAZORPAY_PAYMENT_LINK;
+      fallback.hidden = false;
+      $('notice-actions').hidden = false;
       $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      if (RAZORPAY_PAYMENT_LINK){
-        if (payTab && !payTab.closed) payTab.location.assign(RAZORPAY_PAYMENT_LINK);
-        else window.open(RAZORPAY_PAYMENT_LINK, '_blank');
-      }
-    }
-    fetch(FORMSPREE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        _subject: 'PAYMENT PENDING - QT Store Order ' + ref + ' \u2014 Drop ' + currentProduct.drop + ', Size ' + currentSize,
-        order_ref: ref,
-        design: 'Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)',
-        size: currentSize,
-        total: money(total) + ' (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)',
-        name: d.name,
-        phone: d.phone,
-        email: d.email,
-        address: d.address,
-        city: d.city,
-        state: d.state,
-        pincode: d.pin,
-        message: summary
-      })
-    }).then(function(res){ finish(res.ok); }, function(){ finish(false); });
+      /* Isi tab me Razorpay kholo — POST complete ho chuka hai, isliye
+         kuch kho nahi sakta, aur popup blocker bhi beech me nahi aayega. */
+      payRedirectTimer = setTimeout(function(){
+        window.location.assign(RAZORPAY_PAYMENT_LINK);
+      }, 1600);
+    });
   });
+  $('razorpay-fallback').addEventListener('click', function(){
+    /* Manual link tap kiya toh auto-redirect roko, do tab na khulein */
+    if (payRedirectTimer){ clearTimeout(payRedirectTimer); payRedirectTimer = null; }
+  });
+  $('copy-order').addEventListener('click', function(){
+    if (lastOrderSummary) copyText(lastOrderSummary, $('copy-order-ok'));
+  });
+  /* Keyboard ka Enter/Go form submit karke page reload na kar de */
+  $('order-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    $('pay-btn').click();
+  });
+  $('contact-form').addEventListener('submit', function(e){ e.preventDefault(); });
   /* ---------- contact message builder ---------- */
   $('contact-copy').addEventListener('click', function(){
     var msg = $('c-msg').value.trim();
