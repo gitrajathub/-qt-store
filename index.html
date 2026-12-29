@@ -565,7 +565,7 @@
           <span class="price">₹599</span>
           <span class="price-note" data-en="prepaid · UPI / card / netbanking">prepaid · UPI / card / netbanking</span>
         </div>
-        <p class="ship-note" data-en="Shipping charges will be confirmed at checkout. COD is not available — prepaid only.">Shipping charge checkout par confirm hoga. COD available nahi hai — sirf prepaid.</p>
+        <p class="ship-note" data-en="COD is not available — prepaid only.">COD available nahi hai — sirf prepaid.</p>
 
         <fieldset>
           <legend data-en="Choose your size">Size choose karo</legend>
@@ -663,9 +663,8 @@
       <aside class="summary" aria-label="Order summary">
         <h3 data-en="order summary">order summary</h3>
         <div class="sum-row"><span id="sum-product"></span><span class="r" id="sum-amount">₹599</span></div>
-        <div class="sum-row"><span data-en="Shipping">Shipping</span><span class="r" data-en="Confirmed at checkout">Checkout par confirm</span></div>
         <div class="sum-row"><span>COD</span><span class="r" data-en="Not available">Nahi hai</span></div>
-        <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total">₹599 + shipping</span></div>
+        <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total">₹599</span></div>
         <p style="margin:12px 0 0"><a href="#/shop" data-en="← Change design or size">← Design ya size badlo</a></p>
 
         <button type="button" class="btn pay-btn" id="pay-btn">Pay ₹599 · Razorpay</button>
@@ -691,7 +690,7 @@
       <div class="step">
         <span class="num">01</span>
         <h3 data-en="Honest price">Imaandaar rate</h3>
-        <p data-en="₹599 flat. No fake MRP, no strike-through drama. What you see is what you pay, plus shipping confirmed at checkout.">₹599 flat. Na nakli MRP, na kaat-peet wala drama. Jo dikha wahi rate, shipping checkout par confirm.</p>
+        <p data-en="₹599 flat. No fake MRP, no strike-through drama. What you see is what you pay.">₹599 flat. Na nakli MRP, na kaat-peet wala drama. Jo dikha wahi rate.</p>
       </div>
       <div class="step">
         <span class="num">02</span>
@@ -726,10 +725,6 @@
         <p data-en="Payment happens on Razorpay's page — UPI, card or netbanking. Card details are never asked for on this website.">Payment Razorpay ke page par hota hai — UPI, card ya netbanking. Card details is website par kabhi nahi maange jaate.</p>
       </details>
       <details>
-        <summary data-en="How much is shipping?">Shipping kitna lagega?</summary>
-        <p data-en="Shipping is confirmed at checkout before you pay, so there are no surprises after payment. The tee itself is ₹599 flat.">Shipping checkout par payment se pehle confirm hota hai, payment ke baad koi surprise nahi. Tee ka rate ₹599 flat hai.</p>
-      </details>
-      <details>
         <summary data-en="How long will delivery take?">Delivery me kitna time lagega?</summary>
         <p data-en="The tee is printed first, then dispatched. Print-on-demand takes a little longer than ready-made clothes — allow a few days after ordering.">Tee pehle print hoti hai, phir dispatch. Print-on-demand ki wajah se ready-made kapdo se thoda zyada time lagta hai — order ke baad kuch din ka time rakho.</p>
       </details>
@@ -756,7 +751,7 @@
         <a href="#/faq"><div class="step">
           <span class="num">?</span>
           <h3 data-en="Payment & delivery">Payment aur delivery</h3>
-          <p data-en="COD, shipping, delivery time, sizes — it's all in the FAQ.">COD, shipping, delivery time, size — sab sawaal jawaab me hai.</p>
+          <p data-en="COD, delivery time, sizes — it's all in the FAQ.">COD, delivery time, size — sab sawaal jawaab me hai.</p>
         </div></a>
         <a href="#/checkout"><div class="step">
           <span class="num">✓</span>
@@ -987,7 +982,7 @@
     var p = currentProduct;
     $('sum-product').innerHTML = 'Drop ' + p.drop + ' · ' + p.name + ' — Black, Size <b>' + currentSize + '</b>';
     $('sum-amount').textContent = money(PRICE);
-    $('sum-total').textContent = money(PRICE) + ' + shipping';
+    $('sum-total').textContent = money(PRICE);
     updatePayUI();
   }
   function updatePayUI(){
@@ -1247,7 +1242,7 @@
       'QT Store Order ' + ref + '\n' +
       'Product: Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)\n' +
       'Size: ' + currentSize + '\n' +
-      'Amount: ' + money(total) + ' + shipping (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)\n' +
+      'Amount: ' + money(total) + ' (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)\n' +
       'Name: ' + d.name + '\n' +
       'Phone: ' + d.phone + '\n' +
       'Email: ' + d.email + '\n' +
@@ -1276,7 +1271,7 @@
         order_ref: ref,
         design: 'Drop ' + currentProduct.drop + ' \u00b7 ' + currentProduct.name + ' (Black)',
         size: currentSize,
-        total: money(total) + ' + shipping (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)',
+        total: money(total) + ' (PAYMENT PENDING - Razorpay par payment baki hai, order payment ke baad hi confirm hoga)',
         name: d.name,
         phone: d.phone,
         email: d.email,
