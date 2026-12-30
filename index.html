@@ -220,12 +220,12 @@
   .sizes label:has(input:checked){background:var(--ink); color:var(--bg); box-shadow:4px 4px 0 var(--accent)}
   .sizes label:has(input:focus-visible){outline:3px solid var(--accent); outline-offset:2px}
   .size-hint{font-size:.85rem; color:var(--muted); margin:10px 0 0}
-  .facts{display:grid; grid-template-columns:repeat(3,1fr); border:2px solid var(--line); background:var(--panel); margin:26px 0 8px}
+  .facts{display:grid; grid-template-columns:repeat(4,1fr); border:2px solid var(--line); background:var(--panel); margin:26px 0 8px}
   .facts div{padding:12px 14px}
   .facts div+div{border-left:2px solid var(--soft-line)}
   .facts dt{font-family:"Space Mono",monospace; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
   .facts dd{margin:0; font-weight:700; font-size:.95rem}
-  @media (max-width:520px){ .facts{grid-template-columns:1fr} .facts div+div{border-left:0; border-top:2px solid var(--soft-line)} }
+  @media (max-width:520px){ .facts{grid-template-columns:repeat(2,1fr)} .facts div+div{border-left:2px solid var(--soft-line)} .facts div:nth-child(3){border-left:0} .facts div:nth-child(n+3){border-top:2px solid var(--soft-line)} }
 
   /* ---------- forms / checkout ---------- */
   .order{padding:26px 0 8px; display:grid; gap:28px}
@@ -386,9 +386,11 @@
     .sizes{gap:8px}
     .sizes label{min-width:48px; min-height:44px; padding:6px 10px}
     .size-hint{font-size:.8rem; margin-top:8px}
-    .facts{grid-template-columns:repeat(3,1fr); margin:18px 0 4px}
+    .facts{grid-template-columns:repeat(2,1fr); margin:18px 0 4px}
     .facts div{padding:9px 10px}
     .facts div+div{border-left:2px solid var(--soft-line); border-top:0}
+    .facts div:nth-child(3){border-left:0}
+    .facts div:nth-child(n+3){border-top:2px solid var(--soft-line)}
     .facts dt{font-size:.6rem}
     .facts dd{font-size:.85rem}
 
@@ -547,6 +549,7 @@
           <span data-en-html="<b>₹1</b> per tee"><b>₹1</b> har tee</span>
           <span data-en="UPI / card / netbanking">UPI / card / netbanking</span>
           <span data-en="Size S – XXL">Size S – XXL</span>
+          <span data-en-html="<b>180 GSM</b> fabric"><b>180 GSM</b> fabric</span>
         </div>
       </div>
       <div class="stage" id="hero-stage">
@@ -602,7 +605,7 @@
     <div class="page-head">
       <p class="kicker">QT Store · Drop 01 + Drop 02 + Drop 03 + Drop 04</p>
       <h1 data-en-html="shop <span class='hl'>all tees</span>">saari <span class="hl">tees</span></h1>
-      <p data-en="Drop 01, Drop 02, Drop 03 and Drop 04 — four designs, one colour, normal regular fit. Every tee ₹1, prepaid only. Pick yours, choose a size, done.">Drop 01, Drop 02, Drop 03 aur Drop 04 — chaar design, ek colour, normal regular fit. Har tee ₹1, sirf prepaid. Apna wala chuno, size pakka karo, bas.</p>
+      <p data-en="Drop 01, Drop 02, Drop 03 and Drop 04 — four designs, one colour, normal regular fit, 180 GSM fabric. Every tee ₹1, prepaid only. Pick yours, choose a size, done.">Drop 01, Drop 02, Drop 03 aur Drop 04 — chaar design, ek colour, normal regular fit, 180 GSM fabric. Har tee ₹1, sirf prepaid. Apna wala chuno, size pakka karo, bas.</p>
     </div>
     <div class="section" style="padding-top:26px">
       <div class="cards" id="shop-cards"></div>
@@ -642,7 +645,7 @@
         </div>
       </div>
       <div>
-        <p class="kicker" id="product-kicker">Drop 01 · Black regular-fit tee · White print</p>
+        <p class="kicker" id="product-kicker">Drop 01 · Black regular-fit tee · 180 GSM · White print</p>
         <h1 id="product-title"></h1>
         <p class="lede" id="product-desc"></p>
         <div class="price-row">
@@ -679,8 +682,9 @@
 
         <dl class="facts">
           <div><dt data-en="Colour">Colour</dt><dd>Black</dd></div>
-          <div><dt data-en="Payment">Payment</dt><dd data-en="Prepaid only">Prepaid only</dd></div>
+          <div><dt data-en="Fabric">Fabric</dt><dd>180 GSM</dd></div>
           <div><dt data-en="Fit">Fit</dt><dd data-en="Regular fit">Regular fit</dd></div>
+          <div><dt data-en="Payment">Payment</dt><dd data-en="Prepaid only">Prepaid only</dd></div>
         </dl>
       </div>
     </div>
@@ -888,6 +892,10 @@
         <p data-en="Your order details (design, size and address) are sent to the store automatically when you tap Pay, then Razorpay opens here for payment. After payment your tee goes to print and dispatch.">Pay dabate hi tumhari order details (design, size aur address) store ko apne aap bhej di jati hain, phir payment ke liye yahi Razorpay khulta hai. Payment ke baad tee print aur dispatch par chali jati hai.</p>
       </details>
       <details>
+        <summary data-en="What GSM is the fabric?">Fabric kitna GSM hai?</summary>
+        <p data-en="180 GSM — not thin, not overly heavy. Just right for everyday wear, in a normal regular fit.">180 GSM hai — na patla, na bahut mota. Roz pehenne ke liye bilkul sahi, normal regular fit me.</p>
+      </details>
+      <details>
         <summary data-en="What if I pick the wrong size?">Size galat ho gaya toh?</summary>
         <p data-en="Size can't change after printing, so confirm before ordering. It's a regular fit — take your usual size; between two sizes, take the bigger one.">Print ke baad size change nahi ho sakta, isliye order se pehle size pakka kar lo. Regular fit hai — apna normal size lo; do size ke beech me ho toh bada wala lo.</p>
       </details>
@@ -1017,10 +1025,10 @@
       titleEn: 'play seedhe maut <span class="hl">at my funeral</span>',
       lines: ['play seedhe maut', 'at my funeral'],
       widths: [164, 140],
-      descHi: 'Ek hi design, ek hi colour, normal regular fit — koi confusion nahi. Order ke baad tee print hoti hai, phir seedha tumhare ghar. Funeral wali playlist abhi se ready rakho.',
-      descEn: 'One design, one colour, normal regular fit — no confusion. Your tee is printed after you order, then shipped straight to your home. Get that funeral playlist ready.',
-      cardHi: 'Funeral wali playlist abhi se ready rakho. Black regular-fit tee, bada safed print.',
-      cardEn: 'Get that funeral playlist ready. Black regular-fit tee, bold white print.'
+      descHi: 'Ek hi design, ek hi colour, normal regular fit, 180 GSM fabric — koi confusion nahi. Order ke baad tee print hoti hai, phir seedha tumhare ghar. Funeral wali playlist abhi se ready rakho.',
+      descEn: 'One design, one colour, normal regular fit, 180 GSM fabric — no confusion. Your tee is printed after you order, then shipped straight to your home. Get that funeral playlist ready.',
+      cardHi: 'Funeral wali playlist abhi se ready rakho. Black 180 GSM regular-fit tee, bada safed print.',
+      cardEn: 'Get that funeral playlist ready. Black 180 GSM regular-fit tee, bold white print.'
     },
     'illegal': {
       slug: 'illegal',
@@ -1030,10 +1038,10 @@
       titleEn: 'everything i want to do <span class="hl">is illegal</span>',
       lines: ['everything i', 'want to do', 'is illegal'],
       widths: [150, 150, 130],
-      descHi: 'Jo karna hai wahi mana hai — toh tee par likh ke ghoomo. Black regular-fit tee, bada safed print, order ke baad print hoke seedha ghar.',
-      descEn: "Everything fun is banned — so wear it on a tee instead. Black regular-fit tee, bold white print, printed after you order and shipped to your home.",
-      cardHi: 'Jo karna hai wahi mana hai. Black regular-fit tee, bada safed print.',
-      cardEn: 'Everything fun is banned. Black regular-fit tee, bold white print.'
+      descHi: 'Jo karna hai wahi mana hai — toh tee par likh ke ghoomo. Black 180 GSM regular-fit tee, bada safed print, order ke baad print hoke seedha ghar.',
+      descEn: "Everything fun is banned — so wear it on a tee instead. Black 180 GSM regular-fit tee, bold white print, printed after you order and shipped to your home.",
+      cardHi: 'Jo karna hai wahi mana hai. Black 180 GSM regular-fit tee, bada safed print.',
+      cardEn: 'Everything fun is banned. Black 180 GSM regular-fit tee, bold white print.'
     },
     'nobody-knows': {
       slug: 'nobody-knows',
@@ -1043,10 +1051,10 @@
       titleEn: 'nobody knows <span class="hl">i\'m a lesbian</span>',
       lines: ['NOBODY', 'KNOWS', "I'M A", 'LESBIAN'],
       widths: [150, 140, 110, 150],
-      descHi: 'Jo baat koi nahi jaanta, wohi sabse bade font me. Black regular-fit tee, centre chest par bada safed print — order ke baad print hoke seedha tumhare ghar.',
-      descEn: 'The secret nobody knows, in the biggest font possible. Black regular-fit tee with a bold white centre-chest print — printed after you order, shipped straight to your home.',
-      cardHi: 'Secret sabko bata do, bina bole. Black regular-fit tee, bada safed print.',
-      cardEn: 'Tell everyone the secret without saying a word. Black regular-fit tee, bold white print.'
+      descHi: 'Jo baat koi nahi jaanta, wohi sabse bade font me. Black 180 GSM regular-fit tee, centre chest par bada safed print — order ke baad print hoke seedha tumhare ghar.',
+      descEn: 'The secret nobody knows, in the biggest font possible. Black 180 GSM regular-fit tee with a bold white centre-chest print — printed after you order, shipped straight to your home.',
+      cardHi: 'Secret sabko bata do, bina bole. Black 180 GSM regular-fit tee, bada safed print.',
+      cardEn: 'Tell everyone the secret without saying a word. Black 180 GSM regular-fit tee, bold white print.'
     },
     'insecurity-back': {
       slug: 'insecurity-back',
@@ -1057,10 +1065,10 @@
       titleEn: '<span class="hl">insecurity</span> back print',
       lines: ['INSECURITY'],
       widths: [210],
-      descHi: 'Saamne bilkul plain, peeche upper back par bada INSECURITY. Black regular-fit tee, sirf back print — order ke baad print hoke seedha tumhare ghar.',
-      descEn: 'Plain at the front, INSECURITY across the upper back. Black regular-fit tee, back print only — printed after you order, shipped straight to your home.',
-      cardHi: 'Saamne kuch nahi, peeche sab kuch. Black regular-fit tee, sirf back print.',
-      cardEn: 'Nothing at the front, everything at the back. Black regular-fit tee, back print only.'
+      descHi: 'Saamne bilkul plain, peeche upper back par bada INSECURITY. Black 180 GSM regular-fit tee, sirf back print — order ke baad print hoke seedha tumhare ghar.',
+      descEn: 'Plain at the front, INSECURITY across the upper back. Black 180 GSM regular-fit tee, back print only — printed after you order, shipped straight to your home.',
+      cardHi: 'Saamne kuch nahi, peeche sab kuch. Black 180 GSM regular-fit tee, sirf back print.',
+      cardEn: 'Nothing at the front, everything at the back. Black 180 GSM regular-fit tee, back print only.'
     }
   };
   var PRODUCT_ORDER = ['seedhe-maut', 'illegal', 'nobody-knows', 'insecurity-back'];
@@ -1288,7 +1296,7 @@
     var p = currentProduct;
     $('crumb-product').textContent = p.name;
     $('product-tag').textContent = 'DROP ' + p.drop;
-    $('product-kicker').textContent = 'Drop ' + p.drop + ' · Black regular-fit tee · ' + (p.printSide || 'White print');
+    $('product-kicker').textContent = 'Drop ' + p.drop + ' · Black regular-fit tee · 180 GSM · ' + (p.printSide || 'White print');
     $('product-title').innerHTML = currentLang === 'en' ? p.titleEn : p.titleHi;
     $('product-desc').textContent = currentLang === 'en' ? p.descEn : p.descHi;
     $('product-tee').innerHTML = teePhoto(p);
@@ -1327,7 +1335,7 @@
       return '<article class="cart-item"><a class="thumb" href="#/product/' + p.slug + '">' + teePhoto(p) + '</a>' +
         '<div class="ci-body"><p class="kicker" style="margin:0">Drop ' + p.drop + '</p>' +
         '<h3>' + p.name + '</h3>' +
-        '<span class="ci-meta">Black · Regular fit · ' + t.size + ' ' + i.size + ' · ' + money(PRICE) + ' / tee</span>' +
+        '<span class="ci-meta">Black · 180 GSM · Regular fit · ' + t.size + ' ' + i.size + ' · ' + money(PRICE) + ' / tee</span>' +
         '<div class="ci-row"><div class="qty" role="group" aria-label="Quantity">' +
         '<button type="button" data-cart-dec="' + idx + '" aria-label="Decrease quantity"' + (i.qty <= 1 ? ' disabled' : '') + '>−</button>' +
         '<span class="q">' + i.qty + '</span>' +
