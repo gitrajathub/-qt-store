@@ -1476,6 +1476,32 @@
     if (!user) return '';
     return userFullName(user) || (user.email ? user.email.split('@')[0] : '');
   }
+  /* Signup/login par user ko Supabase Database ki profiles table me bhi
+     save karo (id, name, email). Table par sirf insert/read policy hai,
+     isliye ignoreDuplicates: row pehle se hai toh kuch mat karo.
+     Koi error aaye toh chup-chaap ignore — store ka flow nahi rukna chahiye. */
+  var profileSyncedFor = '';
+  function syncProfile(user, nameOverride){
+    if (!sb || !user || !user.id) return;
+    var row = {
+      id: user.id,
+      name: (nameOverride || userFullName(user) || '').trim(),
+      email: user.email || ''
+    };
+    var key = row.id + '|' + row.name + '|' + row.email;
+    if (profileSyncedFor === key) return;
+    profileSyncedFor = key;
+    try {
+      sb.from('profiles').upsert(row, { onConflict: 'id', ignoreDuplicates: true })
+        .then(function(res){
+          if (res && res.error && profileSyncedFor === key) profileSyncedFor = '';
+        }, function(){
+          if (profileSyncedFor === key) profileSyncedFor = '';
+        });
+    } catch (e) {
+      if (profileSyncedFor === key) profileSyncedFor = '';
+    }
+  }
   function prefillEmail(){
     if (currentUser && currentUser.email) $('f-email').value = currentUser.email;
     var name = userFullName(currentUser);
@@ -1520,6 +1546,8 @@
   function onAuthChange(user){
     currentUser = user || null;
     authReady = true;
+    if (currentUser) syncProfile(currentUser);
+    else profileSyncedFor = '';
     handleLegacyCart(currentUser);
     /* Login: us user ka cart. Logout: guest cart (khaali) — pichhle
        user ka cart screen se hat jata hai. */
@@ -1560,10 +1588,14 @@
       btn.disabled = false;
       if (res.error){ authMsg(res.error.message, 'fail'); return; }
       if (authMode === 'signup' && !(res.data && res.data.session)){
+        /* Email confirm ke baad login par profile save ho jayega
+           (bina session ke RLS insert allow nahi karega). */
         authMode = 'login'; renderAuth(); authMsg(t.authConfirm, 'ok'); return;
       }
       authMsg(t.authWelcome, 'ok');
-      onAuthChange(res.data.user || (res.data.session && res.data.session.user));
+      var signedUser = res.data.user || (res.data.session && res.data.session.user);
+      syncProfile(signedUser, authMode === 'signup' ? name : '');
+      onAuthChange(signedUser);
     }, function(err){
       btn.disabled = false;
       authMsg((err && err.message) || t.authUnavailable, 'fail');
