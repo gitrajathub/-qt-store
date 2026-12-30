@@ -226,6 +226,15 @@
   .facts dt{font-family:"Space Mono",monospace; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
   .facts dd{margin:0; font-weight:700; font-size:.95rem}
   @media (max-width:520px){ .facts{grid-template-columns:repeat(2,1fr)} .facts div+div{border-left:2px solid var(--soft-line)} .facts div:nth-child(3){border-left:0} .facts div:nth-child(n+3){border-top:2px solid var(--soft-line)} }
+  .size-chart{margin:26px 0 8px; border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:18px}
+  .size-chart h3{font-family:"Archivo Black",sans-serif; font-size:1.05rem; line-height:1.2; margin:0 0 8px}
+  .size-chart table{width:100%; border-collapse:collapse; table-layout:fixed; font-size:.95rem}
+  .size-chart th,.size-chart td{padding:10px 6px; text-align:center; border-top:1px dashed var(--soft-line); overflow-wrap:break-word}
+  .size-chart thead th{border-top:0; font-family:"Space Mono",monospace; font-size:.85rem}
+  .size-chart th:first-child{width:30%; text-align:left; padding-left:2px}
+  .size-chart tbody th{text-align:left; font-weight:600; padding-left:2px}
+  .size-chart td{font-family:"Space Mono",monospace; font-weight:700}
+  .size-chart .is-selected{background:var(--accent); color:var(--accent-ink)}
 
   /* ---------- forms / checkout ---------- */
   .order{padding:26px 0 8px; display:grid; gap:28px}
@@ -393,6 +402,11 @@
     .facts div:nth-child(n+3){border-top:2px solid var(--soft-line)}
     .facts dt{font-size:.6rem}
     .facts dd{font-size:.85rem}
+    .size-chart{margin:18px 0 4px; padding:12px}
+    .size-chart h3{font-size:.92rem; margin-bottom:4px}
+    .size-chart table{font-size:.78rem}
+    .size-chart th,.size-chart td{padding:8px 2px}
+    .size-chart thead th{font-size:.72rem}
 
     .order{gap:18px; padding:16px 0 4px}
     form .grid{gap:12px}
@@ -481,8 +495,6 @@
   .account-name{font-family:"Archivo Black",sans-serif; font-size:1.35rem; line-height:1.15; margin:0 0 10px; word-break:break-word}
   #a-name-field[hidden]{display:none}
   .auth-actions{display:flex; flex-wrap:wrap; gap:14px}
-  .pay-amount{border:2px solid var(--line); background:var(--accent); color:var(--accent-ink);
-    padding:12px 14px; font-weight:700; margin:16px 0 0; font-size:.95rem}
   .sum-items{display:grid}
   .login-note{border:2px solid var(--line); background:var(--panel); padding:12px 14px; font-weight:700; margin:0 0 18px; font-size:.93rem}
   @media (max-width:640px){
@@ -687,6 +699,43 @@
           <div><dt data-en="Fit">Fit</dt><dd data-en="Regular fit">Regular fit</dd></div>
           <div><dt data-en="Payment">Payment</dt><dd data-en="Prepaid only">Prepaid only</dd></div>
         </dl>
+
+        <div class="size-chart" aria-labelledby="size-chart-title">
+          <h3 id="size-chart-title">Unisex Classic T-Shirt Size Chart</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col" data-size-col="XS">XS</th>
+                <th scope="col" data-size-col="S">S</th>
+                <th scope="col" data-size-col="M">M</th>
+                <th scope="col" data-size-col="L" class="is-selected">L</th>
+                <th scope="col" data-size-col="XL">XL</th>
+                <th scope="col" data-size-col="2XL">2XL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Chest (Inch)</th>
+                <td data-size-col="XS">36</td>
+                <td data-size-col="S">38</td>
+                <td data-size-col="M">40</td>
+                <td data-size-col="L" class="is-selected">42</td>
+                <td data-size-col="XL">44</td>
+                <td data-size-col="2XL">46</td>
+              </tr>
+              <tr>
+                <th scope="row">Length (Inch)</th>
+                <td data-size-col="XS">25</td>
+                <td data-size-col="S">26</td>
+                <td data-size-col="M">27</td>
+                <td data-size-col="L" class="is-selected">28</td>
+                <td data-size-col="XL">29</td>
+                <td data-size-col="2XL">30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -767,7 +816,6 @@
         <div class="sum-row"><span>COD</span><span class="r" data-en="Not available">Nahi hai</span></div>
         <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total">₹1</span></div>
         <p style="margin:12px 0 0"><a href="#/cart" data-en="← Edit cart">← Cart badlo</a></p>
-        <p class="pay-amount" id="pay-amount"></p>
 
         <button type="button" class="btn pay-btn" id="pay-btn">Pay ₹1 · Razorpay</button>
         <p class="pay-note" id="pay-note"></p>
@@ -1192,7 +1240,6 @@
       shopNow:'Drops dekho', remove:'Hatao', size:'Size', total:'Total (prepaid)',
       checkoutBtn:'Checkout karo →', continueShopping:'← Aur shopping karo',
       perTeeNote:'Har tee ₹1 · prepaid · COD nahi hai',
-      payAmount:'Razorpay par exact {total} lagega — cart total apne aap jayega, amount bharna nahi padega.',
       cartEmptyCheckout:'Cart khaali hai — pehle shop se tee cart me daalo.',
       loginFirst:'Checkout ke liye pehle login karo — cart waise ka waisa rahega.',
       authWorking:'Ek second…', authBadName:'Apna naam likho.', authBadEmail:'Sahi email likho.', authShortPass:'Password kam se kam 6 character ka rakho.',
@@ -1229,7 +1276,6 @@
       shopNow:'Shop the drops', remove:'Remove', size:'Size', total:'Total (prepaid)',
       checkoutBtn:'Checkout →', continueShopping:'← Continue shopping',
       perTeeNote:'Every tee ₹1 · prepaid · no COD',
-      payAmount:'Razorpay will charge exactly {total} — your cart total is sent automatically, nothing to type.',
       cartEmptyCheckout:'Your cart is empty — add a tee from the shop first.',
       loginFirst:'Login first to checkout — your cart stays exactly as it is.',
       authWorking:'One second…', authBadName:'Enter your name.', authBadEmail:'Enter a valid email.', authShortPass:'Password must be at least 6 characters.',
@@ -1318,8 +1364,6 @@
       }).join('');
     }
     $('sum-total').textContent = money(cartTotal());
-    $('pay-amount').textContent = cart.length ? t.payAmount.replace('{total}', money(cartTotal())) : '';
-    $('pay-amount').style.display = cart.length ? '' : 'none';
     updatePayUI();
   }
   function renderCart(){
@@ -1400,8 +1444,14 @@
     $('notice').classList.toggle('ok', noticeState === 'success');
   }
 
+  function highlightSizeChart(){
+    var col = currentSize === 'XXL' ? '2XL' : currentSize;
+    document.querySelectorAll('.size-chart [data-size-col]').forEach(function(cell){
+      cell.classList.toggle('is-selected', cell.getAttribute('data-size-col') === col);
+    });
+  }
   $('sizes').addEventListener('change', function(e){
-    if (e.target.name === 'size'){ currentSize = e.target.value; renderSummary(); }
+    if (e.target.name === 'size'){ currentSize = e.target.value; highlightSizeChart(); renderSummary(); }
   });
   var stage = $('stage');
   function setView(zoomed){
