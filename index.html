@@ -471,6 +471,8 @@
   .auth-switch button{border:0; background:none; font-weight:700; text-decoration:underline; text-underline-offset:3px; padding:4px}
   .account-email{font-family:"Space Mono",monospace; font-weight:700; word-break:break-all;
     background:var(--bg); border:2px dashed var(--soft-line); padding:12px 14px; margin:0 0 20px}
+  .account-name{font-family:"Archivo Black",sans-serif; font-size:1.35rem; line-height:1.15; margin:0 0 10px; word-break:break-word}
+  #a-name-field[hidden]{display:none}
   .auth-actions{display:flex; flex-wrap:wrap; gap:14px}
   .pay-amount{border:2px solid var(--line); background:var(--accent); color:var(--accent-ink);
     padding:12px 14px; font-weight:700; margin:16px 0 0; font-size:.95rem}
@@ -786,7 +788,7 @@
     <div class="page-head">
       <p class="kicker" data-en="QT Store account">QT Store account</p>
       <h1 data-en-html="login / <span class='hl'>signup</span>">login / <span class="hl">signup</span></h1>
-      <p data-en="One account, faster orders every time. Sign up or login with email and password.">Ek account, phir har order fast. Email aur password se signup ya login karo.</p>
+      <p data-en="One account, faster orders every time. Sign up with your name, email and password — your name shows at the top once you are logged in.">Ek account, phir har order fast. Naam, email aur password se signup karo — login ke baad upar tumhara naam dikhega.</p>
     </div>
     <div class="section auth-wrap" style="padding-top:26px">
       <p class="login-note" id="login-note" hidden></p>
@@ -796,6 +798,9 @@
           <button type="button" id="tab-signup" aria-pressed="false" data-en="Signup">Signup</button>
         </div>
         <form id="auth-form" novalidate>
+          <label class="field" id="a-name-field" hidden><span data-en="Full name">Poora naam</span>
+            <input id="a-name" type="text" autocomplete="name" placeholder="Apna naam">
+          </label>
           <label class="field"><span>Email</span>
             <input id="a-email" type="email" autocomplete="email" placeholder="example@gmail.com">
           </label>
@@ -809,6 +814,7 @@
       </div>
       <div class="auth-card" id="account-card" hidden>
         <p class="kicker" data-en="Logged in as">Login hai</p>
+        <p class="account-name" id="account-name" hidden></p>
         <p class="account-email" id="account-email"></p>
         <div class="auth-actions">
           <a class="btn" href="#/cart" data-en="View cart">Cart dekho</a>
@@ -1145,7 +1151,7 @@
       payAmount:'Razorpay par exact {total} lagega — cart total apne aap jayega, amount bharna nahi padega.',
       cartEmptyCheckout:'Cart khaali hai — pehle shop se tee cart me daalo.',
       loginFirst:'Checkout ke liye pehle login karo — cart waise ka waisa rahega.',
-      authWorking:'Ek second…', authBadEmail:'Sahi email likho.', authShortPass:'Password kam se kam 6 character ka rakho.',
+      authWorking:'Ek second…', authBadName:'Apna naam likho.', authBadEmail:'Sahi email likho.', authShortPass:'Password kam se kam 6 character ka rakho.',
       authConfirm:'Signup ho gaya ✓ Email par confirmation link bheja hai — link kholo, phir login karo.',
       authWelcome:'Login ho gaya ✓', authUnavailable:'Login abhi load nahi hua — net check karke page refresh karo.',
       switchToSignup:'Naya account hai? ', switchToLogin:'Pehle se account hai? ',
@@ -1182,7 +1188,7 @@
       payAmount:'Razorpay will charge exactly {total} — your cart total is sent automatically, nothing to type.',
       cartEmptyCheckout:'Your cart is empty — add a tee from the shop first.',
       loginFirst:'Login first to checkout — your cart stays exactly as it is.',
-      authWorking:'One second…', authBadEmail:'Enter a valid email.', authShortPass:'Password must be at least 6 characters.',
+      authWorking:'One second…', authBadName:'Enter your name.', authBadEmail:'Enter a valid email.', authShortPass:'Password must be at least 6 characters.',
       authConfirm:'Signed up ✓ A confirmation link was sent to your email — open it, then login.',
       authWelcome:'Logged in ✓', authUnavailable:"Login couldn't load — check your connection and refresh.",
       switchToSignup:'New here? ', switchToLogin:'Already have an account? ',
@@ -1458,9 +1464,22 @@
   });
 
   /* ---------- account (Supabase Auth) ---------- */
+  /* Signup par naam Supabase user_metadata.full_name me save hota hai.
+     Header me naam dikhta hai; purane account (bina naam wale) ke liye
+     email ka @ se pehle wala hissa fallback hai. */
+  function userFullName(user){
+    var meta = (user && user.user_metadata) || {};
+    var name = meta.full_name || meta.name || '';
+    return typeof name === 'string' ? name.trim() : '';
+  }
+  function userDisplayName(user){
+    if (!user) return '';
+    return userFullName(user) || (user.email ? user.email.split('@')[0] : '');
+  }
   function prefillEmail(){
-    if (currentUser && currentUser.email && !$('f-email').value) $('f-email').value = currentUser.email;
     if (currentUser && currentUser.email) $('f-email').value = currentUser.email;
+    var name = userFullName(currentUser);
+    if (name && !$('f-name').value) $('f-name').value = name;
   }
   function authMsg(text, kind){
     var m = $('auth-msg');
@@ -1470,11 +1489,17 @@
   function renderAuth(){
     var t = UI[currentLang];
     var btn = $('account-btn');
-    btn.textContent = currentUser ? currentUser.email : t.login;
-    btn.title = currentUser ? currentUser.email : t.login;
+    btn.textContent = currentUser ? userDisplayName(currentUser) : t.login;
+    btn.title = currentUser ? userDisplayName(currentUser) : t.login;
     $('auth-card').hidden = !!currentUser;
     $('account-card').hidden = !currentUser;
-    if (currentUser) $('account-email').textContent = currentUser.email;
+    $('a-name-field').hidden = authMode !== 'signup';
+    if (currentUser){
+      var fullName = userFullName(currentUser);
+      $('account-name').textContent = fullName;
+      $('account-name').hidden = !fullName;
+      $('account-email').textContent = currentUser.email;
+    }
     $('tab-login').setAttribute('aria-pressed', String(authMode === 'login'));
     $('tab-signup').setAttribute('aria-pressed', String(authMode === 'signup'));
     $('auth-submit').textContent = authMode === 'login' ? t.login : t.signup;
@@ -1521,13 +1546,15 @@
   $('auth-form').addEventListener('submit', function(e){
     e.preventDefault();
     var t = UI[currentLang];
+    var name = $('a-name').value.trim();
     var email = $('a-email').value.trim(), pass = $('a-password').value;
+    if (authMode === 'signup' && name.length < 2){ authMsg(t.authBadName, 'fail'); $('a-name').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authMsg(t.authBadEmail, 'fail'); return; }
     if (pass.length < 6){ authMsg(t.authShortPass, 'fail'); return; }
     if (!sb){ authMsg(t.authUnavailable, 'fail'); return; }
     var btn = $('auth-submit'); btn.disabled = true; authMsg(t.authWorking, 'ok');
     var call = authMode === 'signup'
-      ? sb.auth.signUp({ email: email, password: pass })
+      ? sb.auth.signUp({ email: email, password: pass, options: { data: { full_name: name } } })
       : sb.auth.signInWithPassword({ email: email, password: pass });
     call.then(function(res){
       btn.disabled = false;
