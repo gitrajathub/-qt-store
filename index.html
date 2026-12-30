@@ -1039,16 +1039,72 @@
   var SUPABASE_KEY = 'sb_publishable_NKVLJ7qf7VShq_ISkplUSw_qa6Mup2h';
   var sb = null, currentUser = null, authReady = false, authMode = 'login', afterLogin = '';
   var productQty = 1;
-  var cart = loadCart();
-  function loadCart(){
+  /* Cart per owner: guest ka cart alag, har login user ka cart alag.
+     Logout par user ka cart dikhai nahi deta — guest cart aa jata hai
+     (login par guest cart merge hoke khaali ho jata hai, isliye logout
+     ke baad cart khaali dikhta hai). Wahi user dobara login kare toh
+     uska apna cart wapas milta hai, dusra user login kare toh uska
+     apna — ek ka cart dusre ko kabhi nahi dikhta. Guest cart login
+     par user cart me merge ho jata hai taaki checkout flow na toote. */
+  var GUEST_OWNER = 'guest';
+  var cartOwner = GUEST_OWNER;
+  var legacyCart = readCartKey('qt-cart-v1'); /* purana shared cart — owner pata nahi */
+  var legacyHandled = false;
+  var cart = loadCart(cartOwner);
+  function cartKey(owner){
+    return owner === GUEST_OWNER ? 'qt-cart-guest-v1' : 'qt-cart-user-v1:' + owner;
+  }
+  function readCartKey(key){
     try {
-      var raw = JSON.parse(localStorage.getItem('qt-cart-v1') || '[]');
+      var raw = JSON.parse(localStorage.getItem(key) || '[]');
       if (!Array.isArray(raw)) return [];
       return raw.filter(function(i){ return PRODUCTS[i.slug] && i.size && i.qty > 0; })
         .map(function(i){ return { slug:i.slug, size:String(i.size), qty:Math.min(10, Math.max(1, parseInt(i.qty,10)||1)) }; });
     } catch(e){ return []; }
   }
-  function saveCart(){ try { localStorage.setItem('qt-cart-v1', JSON.stringify(cart)); } catch(e){} }
+  function loadCart(owner){ return readCartKey(cartKey(owner)); }
+  function saveCart(){
+    try {
+      if (cart.length) localStorage.setItem(cartKey(cartOwner), JSON.stringify(cart));
+      else localStorage.removeItem(cartKey(cartOwner));
+    } catch(e){}
+  }
+  function mergeInto(target, items){
+    items.forEach(function(item){
+      var found = null;
+      target.forEach(function(i){ if (i.slug === item.slug && i.size === item.size) found = i; });
+      if (found) found.qty = Math.min(10, found.qty + item.qty);
+      else target.push({ slug:item.slug, size:item.size, qty:item.qty });
+    });
+    return target;
+  }
+  function handleLegacyCart(user){
+    if (legacyHandled) return;
+    legacyHandled = true;
+    try { localStorage.removeItem('qt-cart-v1'); } catch(e){}
+    /* Page logged-in session ke saath khula hai toh purana cart usi
+       user ka hai — uske naam par le jao. Logged-out khula hai toh
+       purana shared cart delete: logout ke baad bhara cart nahi dikhega. */
+    if (user && legacyCart.length){
+      var owner = user.id || user.email;
+      var stored = mergeInto(loadCart(owner), legacyCart);
+      try { localStorage.setItem(cartKey(owner), JSON.stringify(stored)); } catch(e){}
+    }
+    legacyCart = [];
+  }
+  function switchCartOwner(nextOwner){
+    if (nextOwner === cartOwner) return;
+    saveCart(); /* current cart usi owner ke naam par save */
+    var previousOwner = cartOwner, previousCart = cart;
+    cartOwner = nextOwner;
+    cart = loadCart(nextOwner);
+    if (previousOwner === GUEST_OWNER && nextOwner !== GUEST_OWNER && previousCart.length){
+      mergeInto(cart, previousCart);
+      try { localStorage.removeItem(cartKey(GUEST_OWNER)); } catch(e){}
+      saveCart();
+    }
+    renderCart(); renderSummary(); updateSticky();
+  }
   function cartCount(){ return cart.reduce(function(n,i){ return n + i.qty; }, 0); }
   function cartTotal(){ return cartCount() * PRICE; }
   function addToCart(slug, size, qty){
@@ -1439,6 +1495,10 @@
   function onAuthChange(user){
     currentUser = user || null;
     authReady = true;
+    handleLegacyCart(currentUser);
+    /* Login: us user ka cart. Logout: guest cart (khaali) — pichhle
+       user ka cart screen se hat jata hai. */
+    switchCartOwner(currentUser ? (currentUser.id || currentUser.email) : GUEST_OWNER);
     renderAuth(); prefillEmail();
     if (currentUser && afterLogin === 'checkout'){
       afterLogin = '';
