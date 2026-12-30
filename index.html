@@ -548,7 +548,7 @@
         <div class="hero-meta">
           <span data-en-html="<b>₹1</b> per tee"><b>₹1</b> har tee</span>
           <span data-en="UPI / card / netbanking">UPI / card / netbanking</span>
-          <span data-en="Size S – XXL">Size S – XXL</span>
+          <span data-en="Size XS – XXL">Size XS – XXL</span>
           <span data-en-html="<b>100% cotton</b> · 180 GSM"><b>100% cotton</b> · 180 GSM</span>
         </div>
       </div>
@@ -620,7 +620,7 @@
         </div>
         <div class="step">
           <span class="num">S</span>
-          <h3 data-en="Sizes S – XXL">Size S – XXL</h3>
+          <h3 data-en="Sizes XS – XXL">Size XS – XXL</h3>
           <p data-en="Regular fit, so take your usual size. Between two sizes? Take the bigger one — size can't change after printing.">Regular fit hai, apna normal size lo. Do size ke beech me ho toh bada wala lo — print ke baad size change nahi hota.</p>
         </div>
         <div class="step">
@@ -657,6 +657,7 @@
         <fieldset>
           <legend data-en="Choose your size">Size choose karo</legend>
           <div class="sizes" id="sizes">
+            <label><input type="radio" name="size" value="XS">XS</label>
             <label><input type="radio" name="size" value="S">S</label>
             <label><input type="radio" name="size" value="M">M</label>
             <label><input type="radio" name="size" value="L" checked>L</label>
@@ -924,7 +925,7 @@
         <a href="#/shop"><div class="step">
           <span class="num">→</span>
           <h3 data-en="Browse the shop">Shop ghumo</h3>
-          <p data-en="Drop 01, Drop 02, Drop 03 and Drop 04 designs, sizes S to XXL, ₹1 prepaid.">Drop 01, Drop 02, Drop 03 aur Drop 04 ke design, size S se XXL, ₹1 prepaid.</p>
+          <p data-en="Drop 01, Drop 02, Drop 03 and Drop 04 designs, sizes XS to XXL, ₹1 prepaid.">Drop 01, Drop 02, Drop 03 aur Drop 04 ke design, size XS se XXL, ₹1 prepaid.</p>
         </div></a>
       </div>
 
@@ -1286,7 +1287,7 @@
   }
 
   function renderMarquee(){
-    var items = ['DROP 01 + 02 + 03 + 04 LIVE', '₹1 PREPAID', currentLang === 'en' ? 'NO COD' : 'COD NAHI HAI', 'SIZE S – XXL', '100% COTTON · 180 GSM', 'PRINT ON DEMAND', 'QT STORE'];
+    var items = ['DROP 01 + 02 + 03 + 04 LIVE', '₹1 PREPAID', currentLang === 'en' ? 'NO COD' : 'COD NAHI HAI', 'SIZE XS – XXL', '100% COTTON · 180 GSM', 'PRINT ON DEMAND', 'QT STORE'];
     var half = items.map(function(i){ return '<span>' + i + '</span><i>✦</i>'; }).join('');
     $('marquee-track').innerHTML = half + half;
   }
