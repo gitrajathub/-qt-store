@@ -495,6 +495,24 @@
     background:var(--bg); border:2px dashed var(--soft-line); padding:12px 14px; margin:0 0 20px}
   .account-name{font-family:"Archivo Black",sans-serif; font-size:1.35rem; line-height:1.15; margin:0 0 10px; word-break:break-word}
   #a-name-field[hidden]{display:none}
+  /* ---------- edit profile ---------- */
+  .profile-summary{margin:0 0 20px; display:grid; gap:6px}
+  .profile-summary p{margin:0; color:var(--muted); font-size:.95rem; word-break:break-word}
+  .profile-summary b{color:var(--ink)}
+  .profile-summary .mono{font-family:"Space Mono",monospace; font-weight:700; font-size:.85rem}
+  .profile-edit{margin-top:22px; border-top:2px dashed var(--soft-line); padding-top:22px}
+  .profile-edit[hidden]{display:none}
+  .profile-edit h3{margin:0 0 6px; font-family:"Archivo Black",sans-serif; font-size:1.1rem; text-transform:lowercase}
+  .profile-edit .sub{margin:0 0 18px; color:var(--muted); font-size:.93rem}
+  .profile-grid{display:grid; gap:16px}
+  @media (min-width:480px){ .profile-grid{grid-template-columns:1fr 1fr} .profile-grid .full{grid-column:1/-1} }
+  .profile-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+  .profile-actions .btn{min-height:50px; padding:10px 22px; font-size:.95rem}
+  .profile-actions .btn:disabled{opacity:.65; cursor:wait}
+  .password-box{margin-top:26px; border-top:2px dashed var(--soft-line); padding-top:22px}
+  .password-box h3{margin:0 0 6px; font-family:"Archivo Black",sans-serif; font-size:1.1rem; text-transform:lowercase}
+  .password-box .sub{margin:0 0 18px; color:var(--muted); font-size:.93rem}
+  #profile-msg{margin-top:18px}
   .auth-actions{display:flex; flex-wrap:wrap; gap:14px}
   .sum-items{display:grid}
   .login-note{border:2px solid var(--line); background:var(--panel); padding:12px 14px; font-weight:700; margin:0 0 18px; font-size:.93rem}
@@ -928,7 +946,7 @@
     <div class="page-head">
       <p class="kicker" data-en="QT Store account">QT Store account</p>
       <h1 data-en-html="login / <span class='hl'>signup</span>">login / <span class="hl">signup</span></h1>
-      <p data-en="One account, faster orders every time. Sign up with your name, email and password — your name shows at the top once you are logged in.">Ek account, phir har order fast. Naam, email aur password se signup karo — login ke baad upar tumhara naam dikhega.</p>
+      <p data-en="One account, faster orders every time. Sign up with your name, email and password — your name shows at the top once you are logged in, and you can edit your profile (name, phone, delivery address) anytime from here.">Ek account, phir har order fast. Naam, email aur password se signup karo — login ke baad upar tumhara naam dikhega, aur profile (naam, phone, delivery address) yahi se kabhi bhi edit kar sakte ho.</p>
     </div>
     <div class="section auth-wrap" style="padding-top:26px">
       <p class="login-note" id="login-note" hidden></p>
@@ -956,10 +974,71 @@
         <p class="kicker" data-en="Logged in as">Login hai</p>
         <p class="account-name" id="account-name" hidden></p>
         <p class="account-email" id="account-email"></p>
+        <div class="profile-summary" id="profile-summary"></div>
         <div class="auth-actions">
-          <a class="btn" href="#/cart" data-en="View cart">Cart dekho</a>
+          <button type="button" class="btn" id="edit-profile-btn" aria-expanded="false" aria-controls="profile-edit" data-en="Edit profile">Profile edit karo</button>
+          <a class="btn ghost" href="#/cart" data-en="View cart">Cart dekho</a>
           <a class="btn ghost" href="#/orders" data-en="My Orders">My Orders</a>
           <button type="button" class="btn ghost" id="logout-btn" data-en="Logout">Logout</button>
+        </div>
+        <p class="auth-msg" id="profile-msg" role="status"></p>
+
+        <div class="profile-edit" id="profile-edit" hidden>
+          <h3 data-en="edit profile">profile edit karo</h3>
+          <p class="sub" data-en="Saved details fill in automatically at checkout. Your email is your login ID, so it stays the same here.">Save ki hui details checkout par apne aap bhar jayengi. Email tumhari login ID hai, isliye woh yahan same rahega.</p>
+          <form id="profile-form" novalidate>
+            <div class="profile-grid">
+              <label class="field full"><span data-en="Full name">Poora naam</span>
+                <input id="p-name" type="text" autocomplete="name" placeholder="Apna naam">
+                <span class="err" id="pe-name" data-en="Enter your name.">Naam likho.</span>
+              </label>
+              <label class="field full"><span data-en="Mobile number (10 digits)">Mobile number (10 digit)</span>
+                <input id="p-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="0123456789">
+                <span class="err" id="pe-phone" data-en="Enter a valid 10-digit mobile number, or leave it blank.">Sahi 10-digit mobile number likho, ya khaali chhod do.</span>
+              </label>
+              <label class="field full"><span data-en="Delivery address">Delivery address</span>
+                <textarea id="p-address" autocomplete="street-address" placeholder="House no., street, area, landmark"></textarea>
+                <span class="err" id="pe-address" data-en="Enter your full address, including a landmark.">Poora address likho, landmark ke saath.</span>
+              </label>
+              <label class="field"><span data-en="PIN code (6 digits)">PIN code (6 digit)</span>
+                <input id="p-pin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit PIN code">
+                <span class="hint" id="p-pin-hint" aria-live="polite"></span>
+                <span class="err" id="pe-pin" data-en="Enter a valid 6-digit PIN code.">Sahi 6-digit PIN code likho.</span>
+              </label>
+              <label class="field"><span data-en="City">City</span>
+                <input id="p-city" type="text" autocomplete="address-level2" placeholder="Apni city">
+                <span class="err" id="pe-city" data-en="Enter your city.">City likho.</span>
+              </label>
+              <label class="field full"><span data-en="State">State</span>
+                <select id="p-state" autocomplete="address-level1"></select>
+                <span class="err" id="pe-state" data-en="Choose your state.">State choose karo.</span>
+              </label>
+            </div>
+            <div class="profile-actions">
+              <button type="submit" class="btn" id="profile-save" data-en="Save profile">Profile save karo</button>
+              <button type="button" class="btn ghost" id="profile-cancel" data-en="Cancel">Cancel</button>
+            </div>
+          </form>
+
+          <div class="password-box">
+            <h3 data-en="change password">password badlo</h3>
+            <p class="sub" data-en="Only if you want a new password — otherwise leave this alone.">Sirf tab jab naya password chahiye — warna isko chhod do.</p>
+            <form id="password-form" novalidate>
+              <div class="profile-grid">
+                <label class="field"><span data-en="New password (min 6 characters)">Naya password (kam se kam 6 character)</span>
+                  <input id="p-new-password" type="password" autocomplete="new-password" placeholder="••••••••">
+                  <span class="err" id="pe-new-password" data-en="Password must be at least 6 characters.">Password kam se kam 6 character ka rakho.</span>
+                </label>
+                <label class="field"><span data-en="New password again">Naya password dobara</span>
+                  <input id="p-confirm-password" type="password" autocomplete="new-password" placeholder="••••••••">
+                  <span class="err" id="pe-confirm-password" data-en="Both passwords must match.">Dono password same hone chahiye.</span>
+                </label>
+              </div>
+              <div class="profile-actions">
+                <button type="submit" class="btn ghost" id="password-save" data-en="Change password">Password badal do</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
       <div class="auth-card orders-card" id="orders-card" hidden>
@@ -1554,6 +1633,12 @@
       ordersEmptyTitle:'abhi koi order nahi hai',
       ordersCount:'{count} completed order(s) · sabse naya upar',
       deliveryAddress:'Delivery address',
+      profilePhone:'Phone', profileNoDetails:'Phone aur delivery address save kar lo — checkout par apne aap bhar jayega. “Profile edit karo” dabao.',
+      profileSaving:'Save ho raha hai…', profileSaved:'Profile save ho gaya ✓ Checkout par ye details apne aap bhar jayengi.',
+      profileSaveFail:'Profile save nahi ho paya — net check karke dobara try karo. Tumhari details form me safe hain.',
+      profileAddressIncomplete:'Address save karna hai toh poora bharo — address, PIN code, city aur state, chaaro. Ya chaaro khaali chhod do.',
+      passwordChanging:'Password badal raha hai…', passwordChanged:'Password badal gaya ✓ Agli baar naye password se login karna.',
+      passwordFail:'Password nahi badla — net check karke dobara try karo.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
                 account:'QT Store — Account', faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
                 success:'QT Store — Order Complete ✓', orders:'QT Store — My Orders' }
@@ -1608,6 +1693,12 @@
       ordersEmptyTitle:'no orders yet',
       ordersCount:'{count} completed order(s) · newest first',
       deliveryAddress:'Delivery address',
+      profilePhone:'Phone', profileNoDetails:'Save your phone and delivery address — they fill in automatically at checkout. Tap “Edit profile”.',
+      profileSaving:'Saving…', profileSaved:'Profile saved ✓ These details will fill in automatically at checkout.',
+      profileSaveFail:"Couldn't save your profile — check your connection and try again. Your details are safe in the form.",
+      profileAddressIncomplete:'To save an address, fill in all of it — address, PIN code, city and state. Or leave all four blank.',
+      passwordChanging:'Changing password…', passwordChanged:'Password changed ✓ Use the new password next time you login.',
+      passwordFail:"Password wasn't changed — check your connection and try again.",
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
                 account:'QT Store — Account', faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
                 success:'QT Store — Order Complete ✓', orders:'QT Store — My Orders' }
@@ -1809,6 +1900,7 @@
     renderCart(); renderQty(); renderAuth(); renderSuccess(); renderOrders();
     renderMarquee();
     renderPinHint();
+    renderProfilePinHint();
     if (noticeState) renderNoticeText();
     updateSticky();
     updateTitle();
@@ -1928,15 +2020,60 @@
       if (profileSyncedFor === key) profileSyncedFor = '';
     }
   }
+  /* Edit profile: naam, phone aur delivery address Supabase
+     user_metadata me save hote hain (full_name, phone, address,
+     city, pin, state) — kisi bhi device par login karo, profile
+     wahi milega, aur checkout par details apne aap bhar jayengi.
+     Email login ID hai, isliye yahan change nahi hota. */
+  function userProfile(user){
+    var meta = (user && user.user_metadata) || {};
+    function str(v){ return typeof v === 'string' ? v.trim() : ''; }
+    return {
+      name: userFullName(user),
+      phone: str(meta.phone), address: str(meta.address),
+      city: str(meta.city), pin: str(meta.pin), state: str(meta.state)
+    };
+  }
   function prefillEmail(){
     if (currentUser && currentUser.email) $('f-email').value = currentUser.email;
-    var name = userFullName(currentUser);
-    if (name && !$('f-name').value) $('f-name').value = name;
+    /* Saved profile se checkout bharo — jo field user ne khud
+       bhara hai, use kabhi overwrite mat karo. */
+    var p = userProfile(currentUser);
+    [['f-name', p.name], ['f-phone', p.phone], ['f-address', p.address],
+     ['f-pin', p.pin], ['f-city', p.city], ['f-state', p.state]].forEach(function(pair){
+      if (pair[1] && !$(pair[0]).value) $(pair[0]).value = pair[1];
+    });
   }
   function authMsg(text, kind){
     var m = $('auth-msg');
     m.textContent = text || '';
     m.className = 'auth-msg' + (text ? ' show ' + (kind || '') : '');
+  }
+  /* Profile edit ka state: language badalne / dobara render par
+     form me bhari details aur message gayab na hon. */
+  var profileEditing = false;
+  var profileOwnerId = '';
+  var profileMsgState = null; /* {key, kind} ya {text, kind} */
+  function setProfileMsg(state){
+    profileMsgState = state;
+    renderProfileMsg();
+  }
+  function renderProfileMsg(){
+    var m = $('profile-msg'), t = UI[currentLang];
+    var text = profileMsgState ? (profileMsgState.key ? t[profileMsgState.key] : profileMsgState.text) : '';
+    m.textContent = text || '';
+    m.className = 'auth-msg' + (text ? ' show ' + (profileMsgState.kind || '') : '');
+  }
+  function renderProfileSummary(){
+    var box = $('profile-summary'), t = UI[currentLang];
+    if (!currentUser){ box.innerHTML = ''; return; }
+    var p = userProfile(currentUser), rows = [];
+    if (p.phone) rows.push('<p><b>' + t.profilePhone + ':</b> <span class="mono">' + esc(p.phone) + '</span></p>');
+    if (p.address || p.city || p.state || p.pin){
+      var addr = [p.address, p.city, p.state, p.pin].filter(Boolean).join(', ');
+      rows.push('<p><b>' + t.deliveryAddress + ':</b> ' + esc(addr) + '</p>');
+    }
+    box.innerHTML = rows.length ? rows.join('') : '<p>' + t.profileNoDetails + '</p>';
   }
   function renderAuth(){
     var t = UI[currentLang];
@@ -1952,6 +2089,10 @@
       $('account-name').hidden = !fullName;
       $('account-email').textContent = currentUser.email;
     }
+    renderProfileSummary();
+    $('profile-edit').hidden = !(currentUser && profileEditing);
+    $('edit-profile-btn').setAttribute('aria-expanded', String(!!(currentUser && profileEditing)));
+    renderProfileMsg();
     $('tab-login').setAttribute('aria-pressed', String(authMode === 'login'));
     $('tab-signup').setAttribute('aria-pressed', String(authMode === 'signup'));
     $('auth-submit').textContent = authMode === 'login' ? t.login : t.signup;
@@ -1973,6 +2114,16 @@
   function onAuthChange(user){
     currentUser = user || null;
     authReady = true;
+    /* Logout / dusra user: pichhle user ka profile form band + saaf.
+       Wahi user dobara (jaise profile save ke baad USER_UPDATED)
+       aaye toh form aur message waise hi rehte hain. */
+    if (currentOwnerId() !== profileOwnerId){
+      profileOwnerId = currentOwnerId();
+      profileEditing = false;
+      profileMsgState = null;
+      ['p-name','p-phone','p-address','p-pin','p-city','p-state',
+       'p-new-password','p-confirm-password'].forEach(function(id){ $(id).value = ''; });
+    }
     /* Logout / dusra user: pichhle user ka completed order screen par na rahe */
     if (!currentUser || (lastCompletedOrder && lastCompletedOrder.owner !== currentOwnerId())){
       lastCompletedOrder = null;
@@ -2038,6 +2189,164 @@
   $('logout-btn').addEventListener('click', function(){
     if (sb) sb.auth.signOut();
     onAuthChange(null);
+  });
+
+  /* ---------- edit profile ---------- */
+  /* State ki list checkout wali hi hai — wahi se copy kar lo,
+     taaki dono jagah state ke naam hamesha ek jaise rahen. */
+  $('p-state').innerHTML = $('f-state').innerHTML;
+  function profileFieldErr(inputId, errId, bad){
+    $(inputId).setAttribute('aria-invalid', String(bad));
+    $(errId).classList.toggle('show', bad);
+    return !bad;
+  }
+  function clearProfileErrs(){
+    [['p-name','pe-name'],['p-phone','pe-phone'],['p-address','pe-address'],
+     ['p-pin','pe-pin'],['p-city','pe-city'],['p-state','pe-state'],
+     ['p-new-password','pe-new-password'],['p-confirm-password','pe-confirm-password']
+    ].forEach(function(pair){
+      $(pair[0]).removeAttribute('aria-invalid');
+      $(pair[1]).classList.remove('show');
+    });
+  }
+  ['p-name','p-phone','p-address','p-pin','p-city','p-new-password','p-confirm-password'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      $(id).removeAttribute('aria-invalid');
+      var err = $('pe-' + id.slice(2));
+      if (err) err.classList.remove('show');
+    });
+  });
+  $('p-state').addEventListener('change', function(){
+    $('p-state').removeAttribute('aria-invalid');
+    $('pe-state').classList.remove('show');
+  });
+  function openProfileEdit(){
+    var p = userProfile(currentUser);
+    $('p-name').value = p.name;
+    $('p-phone').value = p.phone;
+    $('p-address').value = p.address;
+    $('p-pin').value = p.pin;
+    $('p-city').value = p.city;
+    $('p-state').value = p.state;
+    $('p-new-password').value = '';
+    $('p-confirm-password').value = '';
+    clearProfileErrs();
+    profileEditing = true;
+    renderAuth();
+    $('p-name').focus();
+  }
+  $('edit-profile-btn').addEventListener('click', function(){
+    if (profileEditing){ profileEditing = false; renderAuth(); }
+    else openProfileEdit();
+  });
+  $('profile-cancel').addEventListener('click', function(){
+    profileEditing = false;
+    setProfileMsg(null);
+    renderAuth();
+  });
+  $('profile-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!currentUser) return;
+    var d = {
+      name: $('p-name').value.trim(),
+      phone: $('p-phone').value.replace(/[\s-]/g, '').replace(/^\+91/, ''),
+      address: $('p-address').value.trim(),
+      pin: $('p-pin').value.trim(),
+      city: $('p-city').value.trim(),
+      state: $('p-state').value.trim()
+    };
+    /* Address ya toh poora save karo ya bilkul nahi — aadha
+       address checkout par kaam nahi aayega. */
+    var addressStarted = !!(d.address || d.pin || d.city || d.state);
+    var checks = [
+      ['p-name', 'pe-name', d.name.length < 2],
+      ['p-phone', 'pe-phone', !!d.phone && !/^[6-9]\d{9}$/.test(d.phone)],
+      ['p-address', 'pe-address', addressStarted && d.address.length < 10],
+      ['p-pin', 'pe-pin', addressStarted && !/^\d{6}$/.test(d.pin)],
+      ['p-city', 'pe-city', addressStarted && d.city.length < 2],
+      ['p-state', 'pe-state', addressStarted && d.state.length < 2]
+    ];
+    var ok = true, firstBad = null;
+    checks.forEach(function(c){
+      if (!profileFieldErr(c[0], c[1], c[2])){ ok = false; if (!firstBad) firstBad = c[0]; }
+    });
+    if (!ok){
+      if (addressStarted && (d.address.length < 10 || !/^\d{6}$/.test(d.pin) || d.city.length < 2 || d.state.length < 2)){
+        setProfileMsg({ key: 'profileAddressIncomplete', kind: 'fail' });
+      } else setProfileMsg(null);
+      if (firstBad) $(firstBad).focus();
+      return;
+    }
+    if (!sb){ setProfileMsg({ key: 'authUnavailable', kind: 'fail' }); return; }
+    var oldProfile = userProfile(currentUser);
+    var btn = $('profile-save');
+    btn.disabled = true;
+    setProfileMsg({ key: 'profileSaving', kind: 'ok' });
+    sb.auth.updateUser({ data: {
+      full_name: d.name, phone: d.phone, address: d.address,
+      pin: d.pin, city: d.city, state: d.state
+    } }).then(function(res){
+      btn.disabled = false;
+      if (res.error){
+        setProfileMsg({ text: res.error.message || UI[currentLang].profileSaveFail, kind: 'fail' });
+        return;
+      }
+      if (res.data && res.data.user) currentUser = res.data.user;
+      else if (currentUser){
+        currentUser.user_metadata = Object.assign({}, currentUser.user_metadata, {
+          full_name: d.name, phone: d.phone, address: d.address,
+          pin: d.pin, city: d.city, state: d.state
+        });
+      }
+      /* profiles table me naam bhi update karne ki koshish —
+         wahan abhi sirf insert/read policy hai, isliye ye chup-chaap
+         fail ho sakta hai; asli profile user_metadata me save hai. */
+      try {
+        sb.from('profiles').update({ name: d.name }).eq('id', currentUser.id)
+          .then(function(){}, function(){});
+      } catch (err) {}
+      /* Checkout me purani saved details padi hain toh nayi se
+         badal do; user ne khud kuch aur bhara hai toh chhodo. */
+      [['f-name', oldProfile.name, d.name], ['f-phone', oldProfile.phone, d.phone],
+       ['f-address', oldProfile.address, d.address], ['f-pin', oldProfile.pin, d.pin],
+       ['f-city', oldProfile.city, d.city], ['f-state', oldProfile.state, d.state]
+      ].forEach(function(row){
+        if (!$(row[0]).value || $(row[0]).value === row[1]) $(row[0]).value = row[2];
+      });
+      profileEditing = false;
+      setProfileMsg({ key: 'profileSaved', kind: 'ok' });
+      renderAuth();
+    }, function(){
+      btn.disabled = false;
+      setProfileMsg({ key: 'profileSaveFail', kind: 'fail' });
+    });
+  });
+  $('password-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!currentUser) return;
+    var pass = $('p-new-password').value, confirm = $('p-confirm-password').value;
+    var ok = profileFieldErr('p-new-password', 'pe-new-password', pass.length < 6);
+    ok = profileFieldErr('p-confirm-password', 'pe-confirm-password', confirm !== pass) && ok;
+    if (!ok){ (pass.length < 6 ? $('p-new-password') : $('p-confirm-password')).focus(); return; }
+    if (!sb){ setProfileMsg({ key: 'authUnavailable', kind: 'fail' }); return; }
+    var btn = $('password-save');
+    btn.disabled = true;
+    setProfileMsg({ key: 'passwordChanging', kind: 'ok' });
+    sb.auth.updateUser({ password: pass }).then(function(res){
+      btn.disabled = false;
+      if (res.error){
+        setProfileMsg({ text: res.error.message || UI[currentLang].passwordFail, kind: 'fail' });
+        return;
+      }
+      $('p-new-password').value = '';
+      $('p-confirm-password').value = '';
+      profileEditing = false;
+      setProfileMsg({ key: 'passwordChanged', kind: 'ok' });
+      renderAuth();
+    }, function(){
+      btn.disabled = false;
+      setProfileMsg({ key: 'passwordFail', kind: 'fail' });
+    });
   });
 
   /* ---------- checkout ---------- */
@@ -2118,8 +2427,30 @@
   function titleCase(s){
     return String(s || '').trim().toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
   }
-  function lookupPin(pin){
-    pinHintState = 'loading'; renderPinHint();
+  /* PIN lookup checkout aur profile edit, dono jagah chalta hai —
+     ctx batata hai kaun se fields bharne hain. */
+  var PIN_CTX = {
+    checkout: { pin: 'f-pin', city: 'f-city', state: 'f-state', eCity: 'e-city', eState: 'e-state' },
+    profile: { pin: 'p-pin', city: 'p-city', state: 'p-state', eCity: 'pe-city', eState: 'pe-state' }
+  };
+  var profilePinHintState = 'idle';
+  var lastProfilePinLookedUp = '';
+  function renderProfilePinHint(){
+    var t = UI[currentLang], el = $('p-pin-hint');
+    if (!el) return;
+    el.textContent = profilePinHintState === 'loading' ? t.pinLoading
+      : profilePinHintState === 'done' ? t.pinDone
+      : profilePinHintState === 'fail' ? t.pinFail : t.pinIdle;
+    el.classList.toggle('ok', profilePinHintState === 'done');
+  }
+  function setPinHint(ctxName, state){
+    if (ctxName === 'profile'){ profilePinHintState = state; renderProfilePinHint(); }
+    else { pinHintState = state; renderPinHint(); }
+  }
+  function lookupPin(pin, ctxName){
+    ctxName = ctxName || 'checkout';
+    var ctx = PIN_CTX[ctxName];
+    setPinHint(ctxName, 'loading');
     var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = controller ? setTimeout(function(){ controller.abort(); }, 7000) : null;
     fetch('https://api.postalpincode.in/pincode/' + pin,
@@ -2127,44 +2458,55 @@
       .then(function(res){ return res.json(); })
       .then(function(data){
         if (timer) clearTimeout(timer);
-        if ($('f-pin').value.trim() !== pin) return; /* PIN badal gaya, purana jawab chhodo */
+        if ($(ctx.pin).value.trim() !== pin) return; /* PIN badal gaya, purana jawab chhodo */
         var po = data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice[0];
-        if (!po){ pinHintState = 'fail'; renderPinHint(); return; }
+        if (!po){ setPinHint(ctxName, 'fail'); return; }
         var city = titleCase(po.District || po.Block || po.Name);
         var state = matchStateOption(po.State);
         if (city){
-          $('f-city').value = city;
-          $('f-city').removeAttribute('aria-invalid');
-          $('e-city').classList.remove('show');
+          $(ctx.city).value = city;
+          $(ctx.city).removeAttribute('aria-invalid');
+          $(ctx.eCity).classList.remove('show');
         }
         if (state){
-          $('f-state').value = state;
-          $('f-state').removeAttribute('aria-invalid');
-          $('e-state').classList.remove('show');
+          $(ctx.state).value = state;
+          $(ctx.state).removeAttribute('aria-invalid');
+          $(ctx.eState).classList.remove('show');
         }
-        pinHintState = (city || state) ? 'done' : 'fail';
-        renderPinHint();
+        setPinHint(ctxName, (city || state) ? 'done' : 'fail');
       })
       .catch(function(){
         if (timer) clearTimeout(timer);
-        if ($('f-pin').value.trim() !== pin) return;
-        lastPinLookedUp = ''; /* net wapas aaye toh dobara try ho sake */
-        pinHintState = 'fail'; renderPinHint();
+        if ($(ctx.pin).value.trim() !== pin) return;
+        if (ctxName === 'profile') lastProfilePinLookedUp = '';
+        else lastPinLookedUp = ''; /* net wapas aaye toh dobara try ho sake */
+        setPinHint(ctxName, 'fail');
       });
   }
-  $('f-pin').addEventListener('input', function(){
-    var pin = $('f-pin').value.replace(/\D/g, '').slice(0, 6);
-    if ($('f-pin').value !== pin) $('f-pin').value = pin;
-    if (pin.length < 6){
-      lastPinLookedUp = '';
-      if (pinHintState !== 'idle'){ pinHintState = 'idle'; renderPinHint(); }
-      return;
-    }
-    if (pin === lastPinLookedUp) return;
-    lastPinLookedUp = pin;
-    lookupPin(pin);
-  });
+  function pinInputHandler(ctxName){
+    return function(){
+      var input = $(PIN_CTX[ctxName].pin);
+      var pin = input.value.replace(/\D/g, '').slice(0, 6);
+      if (input.value !== pin) input.value = pin;
+      if (pin.length < 6){
+        if (ctxName === 'profile'){ lastProfilePinLookedUp = ''; if (profilePinHintState !== 'idle') setPinHint(ctxName, 'idle'); }
+        else { lastPinLookedUp = ''; if (pinHintState !== 'idle') setPinHint(ctxName, 'idle'); }
+        return;
+      }
+      if (ctxName === 'profile'){
+        if (pin === lastProfilePinLookedUp) return;
+        lastProfilePinLookedUp = pin;
+      } else {
+        if (pin === lastPinLookedUp) return;
+        lastPinLookedUp = pin;
+      }
+      lookupPin(pin, ctxName);
+    };
+  }
+  $('f-pin').addEventListener('input', pinInputHandler('checkout'));
+  $('p-pin').addEventListener('input', pinInputHandler('profile'));
   renderPinHint();
+  renderProfilePinHint();
 
   function copyText(text, okEl){
     function done(){ okEl.hidden = false; }
