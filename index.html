@@ -286,6 +286,10 @@
   summary::after{content:"+"; margin-left:auto; font-family:"Archivo Black",sans-serif; font-size:1.3rem; padding-left:16px}
   details[open] summary::after{content:"–"}
   details p{margin:0; padding:0 18px 16px; color:var(--muted)}
+  .ask-box{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:26px; margin-top:30px}
+  .ask-box h2{margin:0 0 8px}
+  .ask-box > p{margin:0 0 20px; color:var(--muted)}
+  .ask-box .btn:disabled{opacity:.65; cursor:wait}
   .help-grid{display:grid; gap:16px; margin-bottom:36px}
   @media (min-width:800px){ .help-grid{grid-template-columns:repeat(3,1fr)} }
   .help-grid a{text-decoration:none}
@@ -430,6 +434,8 @@
     summary{min-height:44px; padding:10px 14px; font-size:.93rem}
     summary::after{font-size:1.1rem}
     details p{padding:0 14px 12px; font-size:.9rem}
+    .ask-box{padding:18px 16px; margin-top:22px}
+    .ask-box > p{font-size:.92rem; margin-bottom:16px}
     .help-grid{margin-bottom:24px}
 
     footer{margin-top:36px}
@@ -1099,7 +1105,7 @@
     <div class="page-head">
       <p class="kicker">FAQ</p>
       <h1 data-en-html="questions &amp; <span class='hl'>answers</span>">sawaal <span class="hl">jawaab</span></h1>
-      <p data-en="Everything about payment, delivery and sizes. Still stuck? Head to the contact page.">Payment, delivery aur size ki saari baat. Phir bhi atke ho toh contact page par aao.</p>
+      <p data-en="Everything about payment, delivery and sizes. Still have a question? Ask below — it lands straight in our inbox.">Payment, delivery aur size ki saari baat. Phir bhi kuch puchna hai toh neeche puch lo — sawaal seedha hamare mail par aayega.</p>
     </div>
     <div class="section faq-list" style="padding-top:26px">
       <details>
@@ -1126,6 +1132,32 @@
         <summary data-en="What if I pick the wrong size?">Size galat ho gaya toh?</summary>
         <p data-en="Size can't change after printing, so confirm before ordering. It's a regular fit — take your usual size; between two sizes, take the bigger one.">Print ke baad size change nahi ho sakta, isliye order se pehle size pakka kar lo. Regular fit hai — apna normal size lo; do size ke beech me ho toh bada wala lo.</p>
       </details>
+
+      <div class="ask-box">
+        <h2 data-en="still got a question? ask away">kuch puchna hai toh puch lo</h2>
+        <p data-en="Order, payment, size, delivery — whatever it is, write it here. Your question comes straight to our email, and the reply goes to the email you give below.">Order, payment, size, delivery — jo bhi doubt hai, yahan likh do. Tumhara sawaal seedha hamare mail par aayega, aur jawaab neeche diye email par milega.</p>
+        <form id="ask-form" novalidate>
+          <div class="grid">
+            <label class="field"><span data-en="Your name">Tumhara naam</span>
+              <input id="q-name" type="text" autocomplete="name" placeholder="Apna naam">
+              <span class="err" id="e-qname" data-en="Enter your name.">Naam likho.</span>
+            </label>
+            <label class="field"><span data-en="Your email (reply goes here)">Tumhara email (jawaab isi par aayega)</span>
+              <input id="q-email" type="email" autocomplete="email" placeholder="example@gmail.com">
+              <span class="err" id="e-qemail" data-en="Enter a valid email so we can reply.">Sahi email likho, taaki jawaab bhej sakein.</span>
+            </label>
+            <label class="field full"><span data-en="Your question">Tumhara sawaal</span>
+              <textarea id="q-msg" aria-label="Your question" placeholder="..."></textarea>
+              <span class="err" id="e-qmsg" data-en="Write your question first.">Pehle apna sawaal likho.</span>
+            </label>
+          </div>
+          <input type="text" id="q-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0">
+          <div style="margin-top:18px">
+            <button type="submit" class="btn" id="ask-btn" data-en="Send question →">Sawaal bhejo →</button>
+          </div>
+          <p class="notice" id="ask-notice" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -1639,6 +1671,9 @@
       profileAddressIncomplete:'Address save karna hai toh poora bharo — address, PIN code, city aur state, chaaro. Ya chaaro khaali chhod do.',
       passwordChanging:'Password badal raha hai…', passwordChanged:'Password badal gaya ✓ Agli baar naye password se login karna.',
       passwordFail:'Password nahi badla — net check karke dobara try karo.',
+      askSending:'Sawaal bhej rahe hain… ek second, page khula rakho.',
+      askSent:'Sawaal bhej diya ✓ Mail mil gaya hai — jawaab tumhare email par aayega.',
+      askFail:'Sawaal bhej nahi paaye — net check karke dobara try karo. Tumhara likha hua yahi safe hai.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
                 account:'QT Store — Account', faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
                 success:'QT Store — Order Complete ✓', orders:'QT Store — My Orders' }
@@ -1699,6 +1734,9 @@
       profileAddressIncomplete:'To save an address, fill in all of it — address, PIN code, city and state. Or leave all four blank.',
       passwordChanging:'Changing password…', passwordChanged:'Password changed ✓ Use the new password next time you login.',
       passwordFail:"Password wasn't changed — check your connection and try again.",
+      askSending:'Sending your question… one second, keep this page open.',
+      askSent:'Question sent ✓ We got your email — the reply will come to your inbox.',
+      askFail:"Couldn't send your question — check your connection and try again. What you wrote is safe right here.",
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
                 account:'QT Store — Account', faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
                 success:'QT Store — Order Complete ✓', orders:'QT Store — My Orders' }
@@ -1902,6 +1940,7 @@
     renderPinHint();
     renderProfilePinHint();
     if (noticeState) renderNoticeText();
+    if (typeof askState !== 'undefined' && askState) renderAskStatus();
     updateSticky();
     updateTitle();
   }
@@ -2782,6 +2821,57 @@
     if ($('c-ref').value.trim()) lines.push('Order ref: ' + $('c-ref').value.trim());
     lines.push(msg);
     copyText(lines.join('\n'), $('contact-ok'));
+  });
+
+  /* ---------- sawaal jawaab: kuch puchna hai toh puch lo ----------
+     Sawaal usi Formspree par jata hai jahan order mail aati hai,
+     subject me SAWAAL likha hota hai taaki order se alag dikhe.
+     Customer ka email reply-to ban jata hai — jawaab seedha use. */
+  var askState = null; /* null | sending | sent | failed */
+  function renderAskStatus(){
+    var t = UI[currentLang], el = $('ask-notice');
+    if (!askState){ el.className = 'notice'; el.textContent = ''; return; }
+    el.textContent = askState === 'sending' ? t.askSending
+      : askState === 'sent' ? t.askSent : t.askFail;
+    el.className = 'notice show' + (askState === 'sent' ? ' ok' : askState === 'failed' ? ' fail' : '');
+    $('ask-btn').disabled = askState === 'sending';
+  }
+  $('ask-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (askState === 'sending') return;
+    var name = $('q-name').value.trim();
+    var email = $('q-email').value.trim();
+    var msg = $('q-msg').value.trim();
+    var checks = [
+      ['q-name', 'e-qname', name.length < 2],
+      ['q-email', 'e-qemail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
+      ['q-msg', 'e-qmsg', msg.length < 3]
+    ];
+    var firstBad = null;
+    checks.forEach(function(c){
+      $(c[1]).classList.toggle('show', c[2]);
+      if (c[2]){ $(c[0]).setAttribute('aria-invalid', 'true'); if (!firstBad) firstBad = $(c[0]); }
+      else $(c[0]).removeAttribute('aria-invalid');
+    });
+    if (firstBad){ firstBad.focus(); return; }
+    if ($('q-gotcha').value) return; /* bot bhare toh chup chaap roko */
+    askState = 'sending';
+    renderAskStatus();
+    postOrder({
+      _subject: 'SAWAAL - QT Store FAQ question - ' + name,
+      type: 'faq_question',
+      name: name,
+      email: email,
+      _replyto: email,
+      question: msg,
+      message: 'QT Store par naya sawaal aaya hai (Sawaal Jawaab page se)\n' +
+        'Name: ' + name + '\nEmail: ' + email + '\nSawaal: ' + msg
+    }, 1).then(function(sent){
+      askState = sent ? 'sent' : 'failed';
+      if (sent) $('q-msg').value = '';
+      renderAskStatus();
+      $('ask-notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   });
 
   /* ---------- init ---------- */
