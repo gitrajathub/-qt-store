@@ -497,6 +497,57 @@
   .auth-actions{display:flex; flex-wrap:wrap; gap:14px}
   .sum-items{display:grid}
   .login-note{border:2px solid var(--line); background:var(--panel); padding:12px 14px; font-weight:700; margin:0 0 18px; font-size:.93rem}
+  /* ---------- order complete / completed orders ---------- */
+  .success-card{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:30px 28px; max-width:920px}
+  .success-top{display:flex; gap:22px; align-items:center; flex-wrap:wrap}
+  .success-check{
+    width:80px; height:80px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:var(--accent); color:var(--accent-ink); border:2px solid var(--line);
+    box-shadow:5px 5px 0 var(--line); font-family:"Archivo Black",sans-serif; font-size:2.7rem; line-height:1;
+  }
+  .success-card h1{font-size:clamp(2rem,6vw,3.1rem); margin:0 0 8px}
+  .success-lede{color:var(--muted); margin:0; max-width:56ch}
+  .success-status{
+    display:inline-block; margin-top:22px; background:var(--accent); color:var(--accent-ink);
+    border:2px solid var(--line); font-weight:700; padding:8px 14px; box-shadow:4px 4px 0 var(--line);
+  }
+  .success-grid{display:grid; gap:24px; margin-top:26px}
+  @media (min-width:860px){ .success-grid{grid-template-columns:1.15fr .85fr; align-items:start} }
+  .success-box{border:2px solid var(--line); background:var(--bg); padding:20px}
+  .success-box h3{margin:0 0 14px; font-family:"Archivo Black",sans-serif; font-size:1.05rem; text-transform:lowercase}
+  .success-box .addr{margin:0; color:var(--muted)}
+  .success-box .addr b{color:var(--ink)}
+  .next-list{list-style:none; margin:0; padding:0; display:grid; gap:14px}
+  .next-list li{display:flex; gap:12px; align-items:flex-start}
+  .next-list .n{
+    flex:none; width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--line); background:var(--panel); font-family:"Archivo Black",sans-serif; font-size:.9rem;
+  }
+  .next-list li.done .n{background:var(--accent); color:var(--accent-ink)}
+  .next-list b{display:block}
+  .next-list span{color:var(--muted); font-size:.93rem}
+  .success-actions{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:28px}
+  .orders-card{margin-top:22px}
+  .orders-card h3{margin:0 0 16px; font-family:"Archivo Black",sans-serif; font-size:1.1rem; text-transform:lowercase}
+  .order-item{border:2px solid var(--line); background:var(--bg); padding:16px 18px; margin-bottom:14px}
+  .order-item:last-child{margin-bottom:0}
+  .order-head{display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:baseline}
+  .order-head .ref{font-family:"Archivo Black",sans-serif; font-size:1.05rem}
+  .order-head .amt{font-family:"Archivo Black",sans-serif; font-size:1.05rem}
+  .order-meta{font-family:"Space Mono",monospace; font-size:.75rem; font-weight:700; color:var(--muted); margin:5px 0 10px; word-break:break-all}
+  .order-lines{margin:0; padding:0; list-style:none; display:grid; gap:5px; font-size:.95rem}
+  .order-status{display:inline-block; margin-top:12px; background:var(--accent); color:var(--accent-ink);
+    border:2px solid var(--line); font-weight:700; font-size:.85rem; padding:4px 10px}
+  .orders-empty{color:var(--muted); margin:0}
+  @media (max-width:640px){
+    .success-card{padding:20px 16px}
+    .success-check{width:60px; height:60px; font-size:2rem; box-shadow:3px 3px 0 var(--line)}
+    .success-top{gap:14px}
+    .success-box{padding:15px}
+    .success-grid{gap:16px; margin-top:20px}
+    .success-actions{gap:10px; margin-top:20px}
+    .order-item{padding:13px 14px}
+  }
   @media (max-width:640px){
     .head-btn{min-height:34px; padding:4px 8px; font-size:.66rem; box-shadow:2px 2px 0 var(--line); max-width:92px}
     .header-actions{gap:5px}
@@ -830,6 +881,23 @@
     </div>
   </section>
 
+  <!-- ================= ORDER COMPLETE ================= -->
+  <section class="view" id="view-success" aria-label="Order complete">
+    <div class="section" style="padding-top:30px">
+      <div class="success-card">
+        <div class="success-top">
+          <div class="success-check" aria-hidden="true">✓</div>
+          <div>
+            <p class="kicker" data-en="Payment done · Order confirmed">Payment ho gaya · Order confirm</p>
+            <h1 data-en-html="your order is <span class='hl'>complete</span> ✓">order <span class="hl">complete</span> ho gaya ✓</h1>
+            <p class="success-lede" data-en="Payment received and your order is confirmed — nothing more to do. Your tee now goes to print, then dispatch. Your completed order is also saved under My Orders in your account.">Payment mil gaya aur tumhara order confirm hai — ab kuch aur karne ki zaroorat nahi. Tee ab print par jayegi, phir dispatch hogi. Tumhara completed order account ke My Orders me bhi save hai.</p>
+          </div>
+        </div>
+        <div id="success-content"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= CART ================= -->
   <section class="view" id="view-cart" aria-label="Cart">
     <div class="page-head">
@@ -879,6 +947,10 @@
           <a class="btn" href="#/cart" data-en="View cart">Cart dekho</a>
           <button type="button" class="btn ghost" id="logout-btn" data-en="Logout">Logout</button>
         </div>
+      </div>
+      <div class="auth-card orders-card" id="orders-card" hidden>
+        <h3 data-en="my completed orders">mere completed orders</h3>
+        <div id="my-orders"></div>
       </div>
     </div>
   </section>
@@ -938,7 +1010,7 @@
       </details>
       <details>
         <summary data-en="What happens after I pay?">Payment ke baad kya hoga?</summary>
-        <p data-en="Your order details (design, size and address) are sent to the store automatically when you tap Pay, then Razorpay opens here for payment. After payment your tee goes to print and dispatch.">Pay dabate hi tumhari order details (design, size aur address) store ko apne aap bhej di jati hain, phir payment ke liye yahi Razorpay khulta hai. Payment ke baad tee print aur dispatch par chali jati hai.</p>
+        <p data-en="Your order details (design, size and address) are sent to the store automatically when you tap Pay, then Razorpay opens here for payment. As soon as payment completes, an “Order complete ✓” screen confirms your order with its reference and Payment ID, and the order is saved under My Orders in your account. Then your tee goes to print and dispatch.">Pay dabate hi tumhari order details (design, size aur address) store ko apne aap bhej di jati hain, phir payment ke liye yahi Razorpay khulta hai. Payment complete hote hi “Order complete ✓” screen par order reference aur Payment ID ke saath confirmation dikhega, aur order tumhare account ke My Orders me save ho jayega. Uske baad tee print aur dispatch par chali jati hai.</p>
       </details>
       <details>
         <summary data-en="What fabric is it, and what GSM?">Fabric kya hai, kitna GSM hai?</summary>
@@ -965,10 +1037,10 @@
           <h3 data-en="Payment & delivery">Payment aur delivery</h3>
           <p data-en="COD, delivery time, sizes — it's all in the FAQ.">COD, delivery time, size — sab sawaal jawaab me hai.</p>
         </div></a>
-        <a href="#/checkout"><div class="step">
+        <a href="#/account"><div class="step">
           <span class="num">✓</span>
           <h3 data-en="Just paid?">Payment kar diya?</h3>
-          <p data-en="Your order details are sent to the store automatically at checkout. If something looks wrong, message us with your order reference.">Checkout par tumhari order details store ko apne aap bhej di jati hain. Kuch gadbad lage toh order reference ke saath message kar do.</p>
+          <p data-en="After payment you land on an “Order complete ✓” screen, and your completed order stays under My Orders in your account. If something looks wrong, message us with your order reference.">Payment ke baad “Order complete ✓” screen aati hai, aur tumhara completed order account ke My Orders me rehta hai. Kuch gadbad lage toh order reference ke saath message kar do.</p>
         </div></a>
         <a href="#/shop"><div class="step">
           <span class="num">→</span>
@@ -1213,6 +1285,140 @@
     saveCart(); renderCart(); renderSummary();
   }
 
+  /* ---------- completed orders ----------
+     Payment success par order usi user ke naam par save hota hai
+     (cart ki tarah per-user localStorage), taaki customer ko order
+     complete screen ke saath-saath account me "mere completed
+     orders" bhi dikhe — page refresh / dobara login ke baad bhi.
+     Dusre user ko pehle wale ke orders kabhi nahi dikhte. */
+  var lastCompletedOrder = null;
+  function currentOwnerId(){ return currentUser ? (currentUser.id || currentUser.email) : ''; }
+  function ordersKey(owner){ return 'qt-orders-user-v1:' + owner; }
+  function loadOrders(owner){
+    if (!owner) return [];
+    try {
+      var raw = JSON.parse(localStorage.getItem(ordersKey(owner)) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(function(o){ return o && o.ref && Array.isArray(o.items); });
+    } catch(e){ return []; }
+  }
+  function saveCompletedOrder(order){
+    lastCompletedOrder = order;
+    if (!order.owner) return;
+    try {
+      var orders = loadOrders(order.owner).filter(function(o){ return o.ref !== order.ref; });
+      orders.unshift(order);
+      localStorage.setItem(ordersKey(order.owner), JSON.stringify(orders.slice(0, 20)));
+    } catch(e){}
+  }
+  function getSuccessOrder(){
+    var owner = currentOwnerId();
+    if (lastCompletedOrder && owner && lastCompletedOrder.owner === owner) return lastCompletedOrder;
+    if (owner){
+      var orders = loadOrders(owner);
+      if (orders.length) return orders[0];
+    }
+    return null;
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function fmtOrderDate(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit' });
+  }
+  function orderItemsHTML(order, t){
+    return order.items.filter(function(i){ return PRODUCTS[i.slug]; }).map(function(i){
+      var p = PRODUCTS[i.slug];
+      return '<div class="sum-row"><span>Drop ' + p.drop + ' · ' + esc(p.name) + ' — Black, ' +
+        t.size + ' <b>' + esc(i.size) + '</b> × ' + i.qty + '</span>' +
+        '<span class="r">' + money(PRICE * i.qty) + '</span></div>';
+    }).join('');
+  }
+  function orderSummaryText(order){
+    var lines = ['QT Store Order ' + order.ref + ' — PAYMENT DONE ✓'];
+    order.items.forEach(function(i){
+      var p = PRODUCTS[i.slug];
+      if (p) lines.push('Drop ' + p.drop + ' · ' + p.name + ' (Black, regular fit) — Size ' + i.size + ' × ' + i.qty);
+    });
+    lines.push('Amount paid: ' + money(order.total));
+    if (order.paymentId) lines.push('Payment ID: ' + order.paymentId);
+    lines.push('Name: ' + order.name);
+    lines.push('Phone: ' + order.phone);
+    lines.push('Address: ' + order.address + ', ' + order.city + ', ' + order.state + ' - ' + order.pin);
+    return lines.join('\n');
+  }
+  function renderSuccess(){
+    var box = $('success-content');
+    if (!box) return;
+    var t = UI[currentLang];
+    var order = getSuccessOrder();
+    if (!order){
+      box.innerHTML = '<div class="empty-box" style="margin-top:24px"><h3>' + t.noOrderTitle + '</h3><p>' +
+        t.noOrderText + '</p><a class="btn" href="#/shop">' + t.shopNow + '</a></div>';
+      return;
+    }
+    box.innerHTML =
+      '<span class="success-status">' + t.statusPaid + '</span>' +
+      '<div class="success-grid">' +
+        '<div class="success-box"><h3>' + t.orderDetails + '</h3>' +
+          '<div class="sum-row"><span>' + t.orderRef + '</span><span class="r">' + esc(order.ref) + '</span></div>' +
+          (order.paymentId ? '<div class="sum-row"><span>' + t.paymentId + '</span><span class="r" style="word-break:break-all; white-space:normal; text-align:right">' + esc(order.paymentId) + '</span></div>' : '') +
+          (order.date ? '<div class="sum-row"><span>' + t.orderDate + '</span><span class="r">' + esc(fmtOrderDate(order.date)) + '</span></div>' : '') +
+          orderItemsHTML(order, t) +
+          '<div class="sum-row total"><span>' + t.totalPaid + '</span><span class="r">' + money(order.total) + '</span></div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="success-box"><h3>' + t.deliveryTo + '</h3>' +
+            '<p class="addr"><b>' + esc(order.name) + '</b><br>' + esc(order.address) + '<br>' +
+            esc(order.city) + ', ' + esc(order.state) + ' - ' + esc(order.pin) + '<br>' +
+            esc(order.phone) + (order.email ? '<br>' + esc(order.email) : '') + '</p>' +
+          '</div>' +
+          '<div class="success-box" style="margin-top:24px"><h3>' + t.nextTitle + '</h3>' +
+            '<ul class="next-list">' +
+              '<li class="done"><span class="n">✓</span><div><b>' + t.nextPaid + '</b><span>' + t.nextPaidText + '</span></div></li>' +
+              '<li><span class="n">2</span><div><b>' + t.nextPrint + '</b><span>' + t.nextPrintText + '</span></div></li>' +
+              '<li><span class="n">3</span><div><b>' + t.nextDispatch + '</b><span>' + t.nextDispatchText + '</span></div></li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="success-actions">' +
+        '<a class="btn" href="#/shop">' + t.continueShopping.replace('← ', '') + '</a>' +
+        '<a class="btn ghost" href="#/account">' + t.myOrders + '</a>' +
+        '<button type="button" class="btn ghost" id="success-copy">' + t.copyDetails + '</button>' +
+        '<span class="copy-ok" id="success-copy-ok" hidden>Copied ✓</span>' +
+      '</div>';
+  }
+  function renderMyOrders(){
+    var card = $('orders-card'), box = $('my-orders');
+    if (!card || !box) return;
+    var t = UI[currentLang];
+    card.hidden = !currentUser;
+    if (!currentUser){ box.innerHTML = ''; return; }
+    var orders = loadOrders(currentOwnerId());
+    if (!orders.length){
+      box.innerHTML = '<p class="orders-empty">' + t.noOrders + '</p>';
+      return;
+    }
+    box.innerHTML = orders.map(function(order){
+      return '<article class="order-item">' +
+        '<div class="order-head"><span class="ref">' + esc(order.ref) + '</span>' +
+        '<span class="amt">' + money(order.total) + '</span></div>' +
+        '<p class="order-meta">' + esc(fmtOrderDate(order.date)) +
+          (order.paymentId ? ' · ' + t.paymentId + ': ' + esc(order.paymentId) : '') + '</p>' +
+        '<ul class="order-lines">' + order.items.filter(function(i){ return PRODUCTS[i.slug]; }).map(function(i){
+          var p = PRODUCTS[i.slug];
+          return '<li>Drop ' + p.drop + ' · ' + esc(p.name) + ' — ' + t.size + ' <b>' + esc(i.size) + '</b> × ' + i.qty + '</li>';
+        }).join('') + '</ul>' +
+        '<span class="order-status">' + t.statusPaid + '</span>' +
+      '</article>';
+    }).join('');
+  }
+
   var UI = {
     hi: {
       viewTee: 'Tee dekho', perTee: 'prepaid · COD nahi',
@@ -1247,8 +1453,19 @@
       authWelcome:'Login ho gaya ✓', authUnavailable:'Login abhi load nahi hua — net check karke page refresh karo.',
       switchToSignup:'Naya account hai? ', switchToLogin:'Pehle se account hai? ',
       qtyTotal:'{qty} tee · {total}',
+      orderRef:'Order reference', paymentId:'Payment ID', totalPaid:'Total paid', orderDate:'Order date',
+      orderDetails:'order details', deliveryTo:'delivery yahan hogi',
+      statusPaid:'✓ Payment done — tee ab print par jayegi',
+      nextTitle:'ab aage kya hoga', nextPaid:'Payment ho gaya ✓', nextPaidText:'Paisa mil gaya, order confirm hai.',
+      nextPrint:'Print hoga', nextPrintText:'Tee sirf tumhare order par print hoti hai, isme kuch din lag sakte hain.',
+      nextDispatch:'Dispatch + delivery', nextDispatchText:'Print ke baad tee dispatch hogi aur tumhare address par pahunchegi.',
+      myOrders:'Mere orders dekho', copyDetails:'Order details copy karo',
+      noOrders:'Abhi koi completed order nahi hai. Pehla order complete hote hi yahan dikhega.',
+      noOrderTitle:'koi completed order nahi mila',
+      noOrderText:'Payment complete hote hi order yahan aur account ke My Orders me dikhega. Agar tumne abhi payment kiya hai toh account me login karke My Orders check karo.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
-                account:'QT Store — Account', faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
+                account:'QT Store — Account', faq:'QT Store — Sawaal Jawaab', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
+                success:'QT Store — Order Complete ✓' }
     },
     en: {
       viewTee: 'View tee', perTee: 'prepaid · no COD',
@@ -1283,8 +1500,19 @@
       authWelcome:'Logged in ✓', authUnavailable:"Login couldn't load — check your connection and refresh.",
       switchToSignup:'New here? ', switchToLogin:'Already have an account? ',
       qtyTotal:'{qty} tee(s) · {total}',
+      orderRef:'Order reference', paymentId:'Payment ID', totalPaid:'Total paid', orderDate:'Order date',
+      orderDetails:'order details', deliveryTo:'delivering to',
+      statusPaid:'✓ Payment done — your tee now goes to print',
+      nextTitle:'what happens next', nextPaid:'Payment done ✓', nextPaidText:'Money received, your order is confirmed.',
+      nextPrint:'Printing', nextPrintText:'Your tee is printed only for your order, which can take a few days.',
+      nextDispatch:'Dispatch + delivery', nextDispatchText:'After printing, your tee is dispatched and delivered to your address.',
+      myOrders:'View my orders', copyDetails:'Copy order details',
+      noOrders:'No completed orders yet. Your first completed order will show up here.',
+      noOrderTitle:'no completed order found',
+      noOrderText:'Once payment completes, your order shows here and under My Orders in your account. If you just paid, login and check My Orders.',
       titles: { home:'QT Store — Home', shop:'QT Store — Shop', about:'QT Store — About', cart:'QT Store — Cart',
-                account:'QT Store — Account', faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout' }
+                account:'QT Store — Account', faq:'QT Store — FAQ', contact:'QT Store — Contact', checkout:'QT Store — Checkout',
+                success:'QT Store — Order Complete ✓' }
     }
   };
 
@@ -1480,7 +1708,7 @@
     btn.setAttribute('aria-label', lang === 'en' ? 'Switch language to Hinglish' : 'Switch language to English');
     btn.setAttribute('aria-pressed', String(lang === 'en'));
     renderProduct();
-    renderCart(); renderQty(); renderAuth();
+    renderCart(); renderQty(); renderAuth(); renderSuccess();
     renderMarquee();
     renderPinHint();
     if (noticeState) renderNoticeText();
@@ -1492,7 +1720,7 @@
   });
 
   /* ---------- routing (multi-page feel, one file) ---------- */
-  var VIEWS = ['home', 'shop', 'product', 'cart', 'account', 'checkout', 'about', 'faq', 'contact'];
+  var VIEWS = ['home', 'shop', 'product', 'cart', 'account', 'checkout', 'success', 'about', 'faq', 'contact'];
   var currentView = 'home';
   function updateTitle(){
     if (currentView === 'product') document.title = 'QT Store — ' + currentProduct.name;
@@ -1501,7 +1729,7 @@
   function updateSticky(){
     /* sticky bar: shop par le jao, product par seedha checkout, checkout par chhupao */
     var bar = $('sticky-bar'), cta = $('sticky-cta');
-    bar.classList.toggle('hidden', currentView === 'checkout' || currentView === 'contact' || currentView === 'cart' || currentView === 'account');
+    bar.classList.toggle('hidden', currentView === 'checkout' || currentView === 'success' || currentView === 'contact' || currentView === 'cart' || currentView === 'account');
     if (currentView === 'product'){
       cta.href = '#/checkout';
       cta.textContent = UI[currentLang].buyNow.replace(' →','');
@@ -1542,6 +1770,7 @@
     $('menu-btn').setAttribute('aria-expanded', 'false');
     updateSticky();
     if (view === 'checkout'){ renderSummary(); prefillEmail(); }
+    if (view === 'success') renderSuccess();
     if (view === 'cart') renderCart();
     if (view === 'account') renderAuth();
     updateTitle();
@@ -1637,6 +1866,7 @@
     var note = $('login-note');
     if (!currentUser && afterLogin === 'checkout'){ note.textContent = t.loginFirst; note.hidden = false; }
     else note.hidden = true;
+    renderMyOrders();
     updateSticky();
   }
   $('tab-login').addEventListener('click', function(){ authMode = 'login'; authMsg(''); renderAuth(); });
@@ -1644,6 +1874,10 @@
   function onAuthChange(user){
     currentUser = user || null;
     authReady = true;
+    /* Logout / dusra user: pichhle user ka completed order screen par na rahe */
+    if (!currentUser || (lastCompletedOrder && lastCompletedOrder.owner !== currentOwnerId())){
+      lastCompletedOrder = null;
+    }
     if (currentUser) syncProfile(currentUser);
     else profileSyncedFor = '';
     handleLegacyCart(currentUser);
@@ -1656,6 +1890,8 @@
       if (currentView === 'account') location.hash = '#/checkout';
     }
     if (!currentUser && currentView === 'checkout') route();
+    /* Refresh ke baad #/success par session late load ho toh order dikhao */
+    if (currentView === 'success') renderSuccess();
   }
   function initAuth(){
     if (!window.supabase || !window.supabase.createClient){
@@ -2009,6 +2245,20 @@
             address: d.address, city: d.city, state: d.state, pincode: d.pin,
             message: lastOrderSummary
           }, 1);
+          /* Completed order save karo (cart clear hone se pehle snapshot),
+             phir seedha "order complete" screen par le jao — sirf chhota
+             notice dikhana kaafi nahi tha, customer ko pata hi nahi chalta
+             tha ki order ho gaya. Order account ke My Orders me bhi milega. */
+          saveCompletedOrder({
+            ref: ref,
+            paymentId: lastPaymentId,
+            total: total,
+            items: cart.map(function(i){ return { slug:i.slug, size:i.size, qty:i.qty }; }),
+            name: d.name, phone: d.phone, email: d.email,
+            address: d.address, city: d.city, state: d.state, pin: d.pin,
+            date: new Date().toISOString(),
+            owner: currentOwnerId()
+          });
           cart = [];
           saveCart();
           lastOrderFingerprint = '';
@@ -2016,13 +2266,14 @@
           noticeState = 'success';
           renderCart();
           renderSummary();
+          renderMyOrders();
           updateSticky();
           renderNoticeText();
           $('notice').classList.add('show');
           $('retry-pay').hidden = true;
           $('copy-order').hidden = false;
           $('notice-actions').hidden = false;
-          $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          location.hash = '#/success';
         },
         modal: {
           ondismiss: function(){
@@ -2053,6 +2304,11 @@
   });
   $('copy-order').addEventListener('click', function(){
     if (lastOrderSummary) copyText(lastOrderSummary, $('copy-order-ok'));
+  });
+  $('success-content').addEventListener('click', function(e){
+    if (e.target.id !== 'success-copy') return;
+    var order = getSuccessOrder();
+    if (order) copyText(orderSummaryText(order), $('success-copy-ok'));
   });
   /* Keyboard ka Enter/Go form submit karke page reload na kar de */
   $('order-form').addEventListener('submit', function(e){
