@@ -804,7 +804,7 @@
           <div><dt data-en="Payment">Payment</dt><dd data-en="Prepaid only">Prepaid only</dd></div>
         </dl>
 
-        <div class="size-chart" aria-labelledby="size-chart-title">
+        <div class="size-chart" id="product-size-chart" aria-labelledby="size-chart-title">
           <h3 id="size-chart-title">Unisex Classic T-Shirt Size Chart</h3>
           <table>
             <thead>
@@ -1153,32 +1153,32 @@
             <thead>
               <tr>
                 <th scope="col">Size</th>
-                <th scope="col" data-size-col="XS">XS</th>
-                <th scope="col" data-size-col="S">S</th>
-                <th scope="col" data-size-col="M">M</th>
-                <th scope="col" data-size-col="L" class="is-selected">L</th>
-                <th scope="col" data-size-col="XL">XL</th>
-                <th scope="col" data-size-col="2XL">2XL</th>
+                <th scope="col">XS</th>
+                <th scope="col">S</th>
+                <th scope="col">M</th>
+                <th scope="col">L</th>
+                <th scope="col">XL</th>
+                <th scope="col">2XL</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">Chest (Inch)</th>
-                <td data-size-col="XS">36</td>
-                <td data-size-col="S">38</td>
-                <td data-size-col="M">40</td>
-                <td data-size-col="L" class="is-selected">42</td>
-                <td data-size-col="XL">44</td>
-                <td data-size-col="2XL">46</td>
+                <td>36</td>
+                <td>38</td>
+                <td>40</td>
+                <td>42</td>
+                <td>44</td>
+                <td>46</td>
               </tr>
               <tr>
                 <th scope="row">Length (Inch)</th>
-                <td data-size-col="XS">25</td>
-                <td data-size-col="S">26</td>
-                <td data-size-col="M">27</td>
-                <td data-size-col="L" class="is-selected">28</td>
-                <td data-size-col="XL">29</td>
-                <td data-size-col="2XL">30</td>
+                <td>25</td>
+                <td>26</td>
+                <td>27</td>
+                <td>28</td>
+                <td>29</td>
+                <td>30</td>
               </tr>
             </tbody>
           </table>
@@ -1949,7 +1949,7 @@
 
   function highlightSizeChart(){
     var col = currentSize === 'XXL' ? '2XL' : currentSize;
-    document.querySelectorAll('.size-chart [data-size-col]').forEach(function(cell){
+    document.querySelectorAll('#product-size-chart [data-size-col]').forEach(function(cell){
       cell.classList.toggle('is-selected', cell.getAttribute('data-size-col') === col);
     });
   }
