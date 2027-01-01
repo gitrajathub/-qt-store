@@ -153,6 +153,10 @@
     transition:transform .35s ease; transform-origin:50% 40%;
   }
   .stage.zoomed img.tee-photo{transform:scale(1.9)}
+  /* Product page par poori t-shirt, koi crop nahi — sab products par.
+     Photo apne natural (portrait) ratio me full dikhti hai; phone wala
+     16/11 landscape crop sirf home hero ke liye hai, product ke liye nahi. */
+  #stage img.tee-photo{aspect-ratio:auto; object-fit:contain; object-position:50% 50%}
   .stage-tools{position:absolute; left:14px; bottom:14px; display:flex; gap:8px; z-index:2}
   .stage-tools button{
     min-height:38px; padding:6px 14px; border:2px solid var(--line); background:var(--bg);
@@ -2217,7 +2221,7 @@
     }
     if (view === 'product'){
       var p = PRODUCTS[parts[1]];
-      if (p){ currentProduct = p; renderProduct(); }
+      if (p){ currentProduct = p; renderProduct(); setView(false); }
       else view = 'shop';
     }
     currentView = view;
