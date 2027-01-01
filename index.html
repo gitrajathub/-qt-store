@@ -60,11 +60,15 @@
 
   /* ---------- testing strip ---------- */
   .testing-strip{
-    background:#c62828; color:#fff; text-align:center;
+    background:#c62828; color:#fff; overflow:hidden; white-space:nowrap;
     font-family:"Space Mono",monospace; font-size:.72rem; font-weight:700;
-    letter-spacing:.06em; padding:5px 14px; line-height:1.4;
+    letter-spacing:.06em; padding:5px 0; line-height:1.4;
   }
-  @media (max-width:640px){ .testing-strip{font-size:.66rem; padding:4px 10px} }
+  .testing-strip .track{display:inline-flex; will-change:transform; animation:testing-scroll 20s linear infinite}
+  .testing-strip .track span{padding:0 22px}
+  .testing-strip .track span::after{content:"·"; margin-left:44px}
+  @keyframes testing-scroll{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+  @media (max-width:640px){ .testing-strip{font-size:.66rem; padding:4px 0} }
 
   /* ---------- header / nav ---------- */
   header{
@@ -617,7 +621,7 @@
 </head>
 <body>
 
-<div class="testing-strip" role="note" data-en="SHOP IS NOT LIVE YET · TESTING PHASE — PLEASE DON'T ORDER">SHOP ABHI LIVE NAHI HAI · TESTING PHASE — ORDER MAT KARNA</div>
+<div class="testing-strip" role="note" aria-label="SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI"><div class="track" aria-hidden="true"><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span><span data-en="SHOP IS NOT LIVE YET · TESTING PHASE">SHOP ABHI LIVE NAHI HAI · TESTING PHASE MAI HAI</span></div></div>
 
 <header>
   <div class="header-in">
