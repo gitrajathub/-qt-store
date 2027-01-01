@@ -1512,11 +1512,106 @@
       localStorage.setItem(ordersKey(order.owner), JSON.stringify(orders.slice(0, 20)));
     } catch(e){}
   }
+  /* ---------- Supabase orders table ----------
+     Har checkout attempt Supabase ki `orders` table me ek row banata
+     hai: status 'successful' (payment ho gaya) ya 'failed' (payment
+     fail hua, window band kar diya, ya payment khul hi nahi paya).
+     Saari details jaati hain — items (design, size, qty, price),
+     total, payment_id, naam, phone, email aur poora address.
+     RLS ki wajah se user sirf apni row insert/read kar sakta hai
+     (user_id = auth.uid()), isliye checkout login ke bina hota hi
+     nahi. Ye best-effort hai: insert fail ho jaye toh bhi payment
+     flow nahi rukta — Formspree mail aur local My Orders backup
+     rehte hain. Ek automatic retry hota hai. */
+  var supabaseOrders = [];
+  var supabaseOrdersOwner = '';
+  var supabaseOrdersLoading = false;
+  function orderItemsSnapshot(){
+    return cart.map(function(i){
+      var pr = PRODUCTS[i.slug];
+      return { slug:i.slug, drop:pr ? pr.drop : '', name:pr ? pr.name : i.slug,
+        colour:'Black', size:i.size, qty:i.qty, price:PRICE, amount:PRICE * i.qty };
+    });
+  }
+  function recordOrderInSupabase(status, snapshot, paymentId, attempt){
+    if (!sb || !snapshot || !snapshot.userId) return;
+    sb.from('orders').insert({
+      user_id: snapshot.userId,
+      order_ref: snapshot.ref,
+      status: status,
+      items: snapshot.items,
+      total: snapshot.total,
+      payment_id: paymentId || null,
+      name: snapshot.name, phone: snapshot.phone, email: snapshot.email,
+      address: snapshot.address, pin: snapshot.pin,
+      city: snapshot.city, state: snapshot.state
+    }).then(function(res){
+      if (res && res.error){
+        if (!attempt) setTimeout(function(){
+          recordOrderInSupabase(status, snapshot, paymentId, 1);
+        }, 1500);
+      } else if (status === 'successful'){
+        fetchSupabaseOrders(true);
+      }
+    }, function(){
+      if (!attempt) setTimeout(function(){
+        recordOrderInSupabase(status, snapshot, paymentId, 1);
+      }, 1500);
+    });
+  }
+  /* My Orders ke liye Supabase se is user ke successful orders lao —
+     dusre device / browser par bhi orders dikhenge. Failed wale
+     customer ko nahi dikhte, woh sirf store ke record ke liye hain. */
+  function fetchSupabaseOrders(force){
+    if (!sb || !currentUser || supabaseOrdersLoading) return;
+    var owner = currentOwnerId();
+    if (!force && supabaseOrdersOwner === owner) return;
+    supabaseOrdersLoading = true;
+    sb.from('orders').select('*')
+      .eq('user_id', currentUser.id)
+      .eq('status', 'successful')
+      .order('created_at', { ascending:false })
+      .limit(20)
+      .then(function(res){
+        supabaseOrdersLoading = false;
+        if (currentOwnerId() !== owner) return; /* beech me user badal gaya */
+        supabaseOrdersOwner = owner;
+        if (res && !res.error && Array.isArray(res.data)){
+          supabaseOrders = res.data.map(function(row){
+            return { ref:row.order_ref, paymentId:row.payment_id || '',
+              total:Number(row.total) || 0,
+              items:Array.isArray(row.items) ? row.items : [],
+              name:row.name || '', phone:row.phone || '', email:row.email || '',
+              address:row.address || '', city:row.city || '', state:row.state || '',
+              pin:row.pin || '', date:row.created_at || '', owner:owner };
+          }).filter(function(o){ return o.ref && o.items.length; });
+          renderMyOrders();
+          if (currentView === 'orders') renderOrders();
+          if (currentView === 'success') renderSuccess();
+        }
+      }, function(){ supabaseOrdersLoading = false; });
+  }
+  /* Supabase wale orders + local backup ek saath, payment_id/ref se
+     dedupe karke, sabse naya upar. */
+  function mergedOrders(owner){
+    var seen = {}, out = [];
+    var remote = (supabaseOrdersOwner === owner) ? supabaseOrders : [];
+    remote.concat(loadOrders(owner)).forEach(function(o){
+      var key = o.paymentId || o.ref;
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(o);
+    });
+    out.sort(function(a, b){
+      return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
+    });
+    return out;
+  }
   function getSuccessOrder(){
     var owner = currentOwnerId();
     if (lastCompletedOrder && owner && lastCompletedOrder.owner === owner) return lastCompletedOrder;
     if (owner){
-      var orders = loadOrders(owner);
+      var orders = mergedOrders(owner);
       if (orders.length) return orders[0];
     }
     return null;
@@ -1600,7 +1695,8 @@
     var t = UI[currentLang];
     card.hidden = !currentUser;
     if (!currentUser){ box.innerHTML = ''; return; }
-    var orders = loadOrders(currentOwnerId());
+    fetchSupabaseOrders();
+    var orders = mergedOrders(currentOwnerId());
     if (!orders.length){
       box.innerHTML = '<p class="orders-empty">' + t.noOrders + '</p>';
       return;
@@ -1637,7 +1733,8 @@
         t.ordersLoginText + '</p><a class="btn" href="#/account">' + t.ordersLoginBtn + '</a></div>';
       return;
     }
-    var orders = loadOrders(currentOwnerId());
+    fetchSupabaseOrders();
+    var orders = mergedOrders(currentOwnerId());
     if (!orders.length){
       box.innerHTML = '<div class="empty-box"><h3>' + t.ordersEmptyTitle + '</h3><p>' +
         t.noOrders + '</p><a class="btn" href="#/shop">' + t.shopNow + '</a></div>';
@@ -2230,8 +2327,8 @@
     if (!currentUser || (lastCompletedOrder && lastCompletedOrder.owner !== currentOwnerId())){
       lastCompletedOrder = null;
     }
-    if (currentUser) syncProfile(currentUser);
-    else profileSyncedFor = '';
+    if (currentUser){ syncProfile(currentUser); fetchSupabaseOrders(); }
+    else { profileSyncedFor = ''; supabaseOrders = []; supabaseOrdersOwner = ''; }
     handleLegacyCart(currentUser);
     /* Login: us user ka cart. Logout: guest cart (khaali) — pichhle
        user ka cart screen se hat jata hai. */
@@ -2700,6 +2797,13 @@
       'Email: ' + d.email + '\n' +
       'Address: ' + d.address + ', ' + d.city + ', ' + d.state + ' - ' + d.pin;
     lastOrderSummary = summary;
+    /* Supabase orders table ke liye poora snapshot — cart clear ya
+       badal jaane se pehle ki details, successful/failed dono ke liye */
+    var orderSnapshot = {
+      userId: currentUser.id, ref: ref, items: orderItemsSnapshot(),
+      total: total, name: d.name, phone: d.phone, email: d.email,
+      address: d.address, pin: d.pin, city: d.city, state: d.state
+    };
 
     payState = 'sending';
     noticeState = 'sending';
@@ -2728,6 +2832,7 @@
       message: summary
     }, 1).then(function(sent){
       if (!sent){
+        recordOrderInSupabase('failed', orderSnapshot, '');
         /* Details nahi gayi toh payment NAHI khulega — warna paisa
            aa jayega aur order ki details kahin nahi hongi. Form bhara
            rehta hai, customer ek tap me dobara try kar sakta hai. */
@@ -2743,6 +2848,7 @@
         return;
       }
       if (typeof Razorpay === 'undefined'){
+        recordOrderInSupabase('failed', orderSnapshot, '');
         /* Checkout.js load nahi hua (net/blocker) — cart safe hai, retry karo */
         payState = 'failed';
         noticeState = 'payfailed';
@@ -2764,6 +2870,7 @@
       $('notice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       var paymentDone = false;
+      var recordedFailedIds = {};
       lastPayError = '';
       var rzp = new Razorpay({
         key: RAZORPAY_KEY_ID,
@@ -2777,6 +2884,7 @@
         handler: function(response){
           paymentDone = true;
           lastPaymentId = response.razorpay_payment_id || '';
+          recordOrderInSupabase('successful', orderSnapshot, lastPaymentId);
           lastPaidTotal = total;
           lastOrderSummary = summary.replace('payment started - Razorpay par payment chal raha hai, PAYMENT DONE wala mail aaye tabhi order confirm samjho',
             'PAYMENT DONE - Payment ID: ' + lastPaymentId);
@@ -2828,6 +2936,12 @@
         modal: {
           ondismiss: function(){
             if (paymentDone) return;
+            /* Window band = failed/abandoned attempt bhi table me jaye,
+               lekin payment.failed se pehle hi row ban chuki ho toh
+               duplicate nahi */
+            if (!Object.keys(recordedFailedIds).length){
+              recordOrderInSupabase('failed', orderSnapshot, '');
+            }
             /* Window band — paisa nahi kata, cart + details safe */
             payState = 'failed';
             noticeState = lastPayError ? 'payfailed' : 'dismissed';
@@ -2843,8 +2957,17 @@
       });
       rzp.on('payment.failed', function(response){
         /* Modal ke andar hi dobara try ho sakta hai; band kare toh
-           ondismiss retry wala message dikhayega */
+           ondismiss retry wala message dikhayega. Har failed attempt
+           Supabase orders table me status 'failed' ke saath jata hai —
+           wahi payment_id dobara aaye toh duplicate row nahi banti. */
         lastPayError = (response && response.error && response.error.description) || 'failed';
+        var failedPaymentId = (response && response.error && response.error.metadata &&
+          response.error.metadata.payment_id) || '';
+        var failedKey = failedPaymentId || 'no-payment-id';
+        if (!recordedFailedIds[failedKey]){
+          recordedFailedIds[failedKey] = true;
+          recordOrderInSupabase('failed', orderSnapshot, failedPaymentId);
+        }
       });
       rzp.open();
     });
@@ -2859,7 +2982,7 @@
     var ref = e.target.getAttribute && e.target.getAttribute('data-copy-order');
     if (!ref) return;
     var order = null;
-    loadOrders(currentOwnerId()).forEach(function(o){ if (o.ref === ref) order = o; });
+    mergedOrders(currentOwnerId()).forEach(function(o){ if (o.ref === ref) order = o; });
     if (!order) return;
     var ok = e.target.parentNode.querySelector('.copy-ok');
     if (ok) copyText(orderSummaryText(order), ok);
