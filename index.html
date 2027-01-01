@@ -619,6 +619,118 @@
   @media (max-width:640px) and (prefers-color-scheme: dark){
     :root{--shadow:4px 4px 0 rgba(0,0,0,.85)}
   }
+  /* ---------- small-phone aesthetic: everything tighter, photos smaller ---------- */
+  @media (max-width:899px){
+    .stage{max-width:520px; width:100%; margin-inline:auto}
+  }
+  @media (min-width:560px) and (max-width:759px){
+    .cards{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    :root{--shadow:3px 3px 0 var(--ink)}
+    body{font-size:14.5px; line-height:1.42;
+      padding-bottom:calc(56px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    main{padding:0 16px}
+    h2{font-size:1.12rem; margin-bottom:10px}
+    .kicker{font-size:.62rem; letter-spacing:.12em; margin-bottom:5px}
+    .btn{min-height:40px; padding:7px 13px; font-size:.82rem; box-shadow:3px 3px 0 var(--line)}
+    .page-head{padding:16px 0 2px}
+    .page-head h1{font-size:1.5rem; margin-bottom:6px}
+    .page-head p{font-size:.87rem}
+    .testing-strip{font-size:.6rem; padding:3px 0}
+
+    .header-in{padding:7px 14px; gap:8px}
+    .brand img{height:17px}
+    .lang-btn,.head-btn{min-height:30px; font-size:.64rem; padding:3px 8px}
+    .menu-btn{min-height:31px; font-size:.64rem; padding:3px 7px}
+    nav.main-nav a{padding:9px 8px; font-size:.92rem}
+
+    .hero{gap:14px; padding:16px 0 2px}
+    .hero h1{font-size:1.55rem; margin-bottom:7px}
+    .hero .lede{font-size:.88rem; margin-bottom:12px}
+    .hero-ctas{gap:8px}
+    .hero-meta{flex-direction:column; gap:4px; margin-top:13px; font-size:.64rem}
+    /* hero + product photo: noticeably smaller than the screen, centred */
+    .stage{width:74%; max-width:285px}
+    .stage img.tee-photo{aspect-ratio:4/4.4; object-position:50% 28%}
+    .tag{top:8px; left:8px; font-size:.62rem; padding:2px 7px}
+    .stage-tools{left:8px; bottom:8px}
+    .stage-tools button{min-height:30px; padding:3px 9px; font-size:.64rem}
+    .marquee{margin:18px -16px 0; font-size:.74rem; padding:6px 0}
+    .marquee .track span{margin:0 10px}
+
+    .section{padding:22px 0 2px !important}
+    .section-head{margin-bottom:10px}
+    .section-head a{font-size:.72rem}
+    .cards{gap:10px}
+    .card{box-shadow:3px 3px 0 var(--line)}
+    .card .art img.tee-photo{aspect-ratio:1/1.08; object-position:50% 28%}
+    .card .body{padding:9px; gap:4px}
+    .card h3{font-size:.8rem}
+    .card .desc{font-size:.74rem; line-height:1.35}
+    .card .row{gap:6px; padding-top:7px}
+    .price{font-size:1.02rem}
+    .price-note{font-size:.6rem}
+    .card .btn{min-height:34px; padding:5px 9px; font-size:.72rem}
+
+    .step-grid,.values,.help-grid{gap:10px}
+    .step{padding:12px; box-shadow:3px 3px 0 var(--line);
+      display:grid; grid-template-columns:auto 1fr; column-gap:11px; align-items:start}
+    .step .num{font-size:1.05rem; padding:1px 7px; margin:0; grid-row:span 2}
+    .step h3{font-size:.9rem; margin-bottom:3px}
+    .step p{font-size:.83rem}
+    .about-teaser{padding:16px 14px; gap:10px; box-shadow:3px 3px 0 var(--line)}
+    .about-teaser p{font-size:.87rem}
+
+    .crumbs{padding-top:12px; font-size:.68rem}
+    .product{gap:16px; padding:10px 0 4px}
+    .product h1{font-size:1.4rem; margin-bottom:6px}
+    .product .lede{font-size:.88rem; margin-bottom:12px}
+    .price-row .price{font-size:1.5rem}
+    .ship-note{font-size:.8rem; margin-bottom:14px}
+    .sizes label{min-width:44px; min-height:40px; padding:5px 9px; font-size:.9rem}
+    .size-hint{font-size:.76rem}
+    .buy-row{gap:8px}
+    .facts{margin:16px 0 4px}
+    .facts div{padding:8px 9px}
+    .facts dd{font-size:.8rem}
+    .size-chart{margin:16px 0 4px; padding:11px; box-shadow:3px 3px 0 var(--line)}
+    .size-chart table{font-size:.74rem}
+    .size-chart th,.size-chart td{padding:7px 2px}
+
+    .order{gap:16px; padding:14px 0 4px}
+    label.field input,label.field textarea,label.field select{min-height:42px; padding:8px 11px; font-size:.95rem}
+    .summary{padding:14px; box-shadow:3px 3px 0 var(--line)}
+    .sum-row{font-size:.86rem}
+    .cart-item{grid-template-columns:72px 1fr; box-shadow:3px 3px 0 var(--line)}
+    .cart-item .thumb img{min-height:94px}
+    .cart-item .ci-body{padding:10px 11px}
+    .cart-item h3{font-size:.8rem}
+    .qty button{width:32px; height:32px}
+    .auth-card{padding:16px 14px; box-shadow:3px 3px 0 var(--line)}
+    .auth-tabs button{min-height:44px; font-size:.88rem}
+    .empty-box{padding:24px 18px}
+    .empty-box h3{font-size:1.1rem}
+
+    .prose p{font-size:.9rem}
+    summary{min-height:40px; padding:9px 12px; font-size:.88rem}
+    details p{padding:0 12px 11px; font-size:.86rem}
+    .ask-box{padding:16px 14px; margin-top:18px; box-shadow:3px 3px 0 var(--line)}
+
+    footer{margin-top:30px}
+    .footer-in{padding:20px 16px 22px; gap:16px}
+    footer .brand img{height:24px}
+    footer p{font-size:.82rem}
+    footer ul a{font-size:.84rem}
+    .footer-base{padding:11px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); font-size:.66rem}
+
+    .sticky-bar{gap:9px; padding:7px 12px calc(7px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .sticky-bar .p{font-size:1rem}
+    .sticky-bar a{min-height:38px; padding:6px 14px; font-size:.8rem}
+  }
+  @media (max-width:640px) and (prefers-color-scheme: dark){
+    :root{--shadow:3px 3px 0 rgba(0,0,0,.85)}
+  }
 </style>
 </head>
 <body>
