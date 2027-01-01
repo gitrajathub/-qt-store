@@ -58,6 +58,14 @@
   .page-head h1{font-size:clamp(2rem,6vw,3.2rem); margin:0 0 12px}
   .page-head p{color:var(--muted); max-width:58ch; margin:0}
 
+  /* ---------- testing strip ---------- */
+  .testing-strip{
+    background:#c62828; color:#fff; text-align:center;
+    font-family:"Space Mono",monospace; font-size:.72rem; font-weight:700;
+    letter-spacing:.06em; padding:5px 14px; line-height:1.4;
+  }
+  @media (max-width:640px){ .testing-strip{font-size:.66rem; padding:4px 10px} }
+
   /* ---------- header / nav ---------- */
   header{
     border-bottom:2px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:40;
@@ -608,6 +616,8 @@
 </style>
 </head>
 <body>
+
+<div class="testing-strip" role="note" data-en="SHOP IS NOT LIVE YET · TESTING PHASE — PLEASE DON'T ORDER">SHOP ABHI LIVE NAHI HAI · TESTING PHASE — ORDER MAT KARNA</div>
 
 <header>
   <div class="header-in">
