@@ -298,6 +298,7 @@
   summary::after{content:"+"; margin-left:auto; font-family:"Archivo Black",sans-serif; font-size:1.3rem; padding-left:16px}
   details[open] summary::after{content:"–"}
   details p{margin:0; padding:0 18px 16px; color:var(--muted)}
+  details .size-chart{margin:2px 18px 18px; box-shadow:none; background:var(--bg)}
   .ask-box{border:2px solid var(--line); background:var(--panel); box-shadow:var(--shadow); padding:26px; margin-top:30px}
   .ask-box h2{margin:0 0 8px}
   .ask-box > p{margin:0 0 20px; color:var(--muted)}
@@ -446,6 +447,7 @@
     summary{min-height:44px; padding:10px 14px; font-size:.93rem}
     summary::after{font-size:1.1rem}
     details p{padding:0 14px 12px; font-size:.9rem}
+    details .size-chart{margin:2px 14px 14px}
     .ask-box{padding:18px 16px; margin-top:22px}
     .ask-box > p{font-size:.92rem; margin-bottom:16px}
     .help-grid{margin-bottom:24px}
@@ -1145,6 +1147,42 @@
       <details>
         <summary data-en="What if I pick the wrong size?">Size galat ho gaya toh?</summary>
         <p data-en="Size can't change after printing, so confirm before ordering. It's a regular fit — take your usual size; between two sizes, take the bigger one.">Print ke baad size change nahi ho sakta, isliye order se pehle size pakka kar lo. Regular fit hai — apna normal size lo; do size ke beech me ho toh bada wala lo.</p>
+        <div class="size-chart" aria-labelledby="faq-size-chart-title">
+          <h3 id="faq-size-chart-title">Unisex Classic T-Shirt Size Chart</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col" data-size-col="XS">XS</th>
+                <th scope="col" data-size-col="S">S</th>
+                <th scope="col" data-size-col="M">M</th>
+                <th scope="col" data-size-col="L" class="is-selected">L</th>
+                <th scope="col" data-size-col="XL">XL</th>
+                <th scope="col" data-size-col="2XL">2XL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Chest (Inch)</th>
+                <td data-size-col="XS">36</td>
+                <td data-size-col="S">38</td>
+                <td data-size-col="M">40</td>
+                <td data-size-col="L" class="is-selected">42</td>
+                <td data-size-col="XL">44</td>
+                <td data-size-col="2XL">46</td>
+              </tr>
+              <tr>
+                <th scope="row">Length (Inch)</th>
+                <td data-size-col="XS">25</td>
+                <td data-size-col="S">26</td>
+                <td data-size-col="M">27</td>
+                <td data-size-col="L" class="is-selected">28</td>
+                <td data-size-col="XL">29</td>
+                <td data-size-col="2XL">30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </details>
 
       <div class="ask-box">
