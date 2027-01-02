@@ -206,6 +206,8 @@
   .card .desc{color:var(--muted); margin:0; font-size:.95rem}
   .card .row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:auto; padding-top:14px; flex-wrap:wrap}
   .price{font-family:"Archivo Black",sans-serif; font-size:1.6rem; line-height:1}
+  .was{color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px; font-size:.62em; font-weight:700; margin-right:.22em; white-space:nowrap}
+  .ci-meta .was,.sum-row .was{font-size:.92em}
   .price-note{font-family:"Space Mono",monospace; font-size:.75rem; color:var(--muted); display:block; margin-top:4px}
   .card .btn{min-height:50px; padding:10px 20px; font-size:.92rem}
 
@@ -678,7 +680,7 @@
           <a class="btn ghost" href="#/about" data-en="What is QT Store?">QT Store kya hai?</a>
         </div>
         <div class="hero-meta">
-          <span data-en-html="Tees from <b>₹499</b> · Drop 10 <b>live</b>">Tee <b>₹499</b> se shuru · Drop 10 <b>live</b></span>
+          <span data-en-html="Every tee <s>₹499</s> <b>₹1</b> · Drop 10 <b>live</b>">Har tee <s>₹499</s> <b>₹1</b> · Drop 10 <b>live</b></span>
           <span data-en="UPI / card / netbanking">UPI / card / netbanking</span>
           <span data-en="Size XS – XXL">Size XS – XXL</span>
         </div>
@@ -736,7 +738,7 @@
     <div class="page-head">
       <p class="kicker" data-en="QT Store · All drops">QT Store · Saare drops</p>
       <h1 data-en-html="shop <span class='hl'>all tees</span>">saari <span class="hl">tees</span></h1>
-      <p data-en="All designs in normal regular fit, 100% cotton, 180 GSM fabric. The Drop 07 white tee is ₹599, every other tee ₹499 — prepaid only. Pick yours, choose a size, done.">Saare design normal regular fit me, 100% cotton, 180 GSM fabric. Drop 07 white tee ₹599, baaki har tee ₹499 — sirf prepaid. Apna wala chuno, size pakka karo, bas.</p>
+      <p data-en="All designs in normal regular fit, 100% cotton, 180 GSM fabric. Right now every tee is ₹1 — Drop 07 was ₹599, every other tee ₹499, both struck through — prepaid only. Pick yours, choose a size, done.">Saare design normal regular fit me, 100% cotton, 180 GSM fabric. Abhi har tee sirf ₹1 hai — Drop 07 ₹599, baaki har tee ₹499, dono crossed — sirf prepaid. Apna wala chuno, size pakka karo, bas.</p>
     </div>
     <div class="section" style="padding-top:26px">
       <div class="cards" id="shop-cards"></div>
@@ -780,7 +782,7 @@
         <h1 id="product-title"></h1>
         <p class="lede" id="product-desc"></p>
         <div class="price-row">
-          <span class="price" id="product-price">₹499</span>
+          <span class="price" id="product-price"><s class="was">₹499</s>₹1</span>
           <span class="price-note" data-en="prepaid · UPI / card / netbanking">prepaid · UPI / card / netbanking</span>
         </div>
         <p class="ship-note" data-en="COD is not available — prepaid only.">COD available nahi hai — sirf prepaid.</p>
@@ -933,10 +935,10 @@
         <h3 data-en="order summary">order summary</h3>
         <div class="sum-items" id="sum-items"></div>
         <div class="sum-row"><span>COD</span><span class="r" data-en="Not available">Nahi hai</span></div>
-        <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total">₹499</span></div>
+        <div class="sum-row total"><span data-en="Total (prepaid)">Total (prepaid)</span><span class="r" id="sum-total"><s class="was">₹499</s>₹1</span></div>
         <p style="margin:12px 0 0"><a href="#/cart" data-en="← Edit cart">← Cart badlo</a></p>
 
-        <button type="button" class="btn pay-btn" id="pay-btn">Pay ₹499 · Razorpay</button>
+        <button type="button" class="btn pay-btn" id="pay-btn">Pay <s class="was">₹499</s>₹1 · Razorpay</button>
         <p class="pay-note" id="pay-note"></p>
 
         <p class="notice" id="notice" role="status"></p>
@@ -1319,7 +1321,7 @@
 
 <div class="sticky-bar" id="sticky-bar">
   <div>
-    <div class="p" id="sticky-price">₹499</div>
+    <div class="p" id="sticky-price"><s class="was">₹499</s>₹1</div>
     <div class="s" data-en="PREPAID ONLY · NO COD">PREPAID ONLY · COD NAHI</div>
   </div>
   <a href="#/shop" id="sticky-cta" data-en="Shop now">Shop dekho</a>
@@ -1340,7 +1342,7 @@
      ============================================================ */
   var RAZORPAY_KEY_ID = "rzp_live_UI9PBvSbnwcR4S";
   var FORMSPREE_ENDPOINT = "https://formspree.io/f/xyejookq";
-  var PRICE = 499;
+  var PRICE = 1; /* abhi har tee ₹1 charge hogi; original rate struck-through dikhega */
 
   var PRODUCTS = {
     'seedhe-maut': {
@@ -1429,7 +1431,7 @@
       drop: '07',
       name: "Marlboro You're Going To Die Anyway Tee",
       colour: 'White',
-      price: 599,
+      origPrice: 599,
       printSide: 'Front print only · Plain back',
       titleHi: 'marlboro <span class="hl">you\'re going to die anyway</span>',
       titleEn: 'marlboro <span class="hl">you\'re going to die anyway</span>',
@@ -1460,7 +1462,7 @@
       drop: '09',
       name: "I Just Can't Tee",
       colour: 'Black',
-      price: 499,
+      origPrice: 499,
       printSide: 'Front print only · Plain back',
       titleHi: 'i just <span class="hl">can\'t.</span>',
       titleEn: 'i just <span class="hl">can\'t.</span>',
@@ -1476,7 +1478,7 @@
       drop: '10',
       name: 'Racism Bigotry Patriarchy White Supremacy Inequality Oppression Intolerance Injustice Tee',
       colour: 'Black',
-      price: 499,
+      origPrice: 499,
       printSide: 'Front print only · Plain back',
       titleHi: 'racism · bigotry · <span class="hl">patriarchy</span>',
       titleEn: 'racism · bigotry · <span class="hl">patriarchy</span>',
@@ -1489,12 +1491,17 @@
     }
   };
   var PRODUCT_ORDER = ['seedhe-maut', 'illegal', 'nobody-knows', 'insecurity-back', 'dont-be-racist', 'no-smoking', 'marlboro-die-anyway', 'pattagobi', 'i-just-cant', 'racism-list'];
-  /* Har drop ka apna rate/colour ho sakta hai (Drop 07 white ₹599,
-     Drop 08 white ₹499); jinke paas apna nahi hai woh default
-     black ₹499 par rehte hain. */
-  function productPrice(p){ return (p && p.price) || PRICE; }
+  /* Charge abhi har tee par ₹1 hai (Razorpay + backend total bhi
+     ₹1/tee). Original rate (Drop 07 ₹599, baaki ₹499) sirf
+     struck-through display ke liye hai. Purane saved cart me pada
+     purana price bhi ignore hoga — itemPrice hamesha ₹1. */
+  function productPrice(p){ return PRICE; }
+  function productOrigPrice(p){ return (p && p.origPrice) || 499; }
   function productColour(p){ return (p && p.colour) || 'Black'; }
-  function itemPrice(i){ return Number(i.price) || productPrice(PRODUCTS[i.slug]); }
+  function itemPrice(i){ return Number(i.price) || productPrice(PRODUCTS[i.slug]); } /* cart item me price save nahi hota, isliye cart hamesha ₹1; purane order ka saved price waisa hi dikhega */
+  function itemOrigPrice(i){ return productOrigPrice(PRODUCTS[i.slug]); }
+  function priceHTML(orig, now){ return '<s class="was">' + money(orig) + '</s>' + money(now); }
+  function productPriceHTML(p, qty){ qty = qty || 1; return priceHTML(productOrigPrice(p) * qty, productPrice(p) * qty); }
   function itemColour(i){ return i.colour || productColour(PRODUCTS[i.slug]); }
 
   var currentLang = 'hi';
@@ -1580,6 +1587,8 @@
   }
   function cartCount(){ return cart.reduce(function(n,i){ return n + i.qty; }, 0); }
   function cartTotal(){ return cart.reduce(function(n,i){ return n + itemPrice(i) * i.qty; }, 0); }
+  function cartOrigTotal(){ return cart.reduce(function(n,i){ return n + itemOrigPrice(i) * i.qty; }, 0); }
+  function cartTotalHTML(){ return priceHTML(cartOrigTotal(), cartTotal()); }
   function addToCart(slug, size, qty){
     var found = null;
     cart.forEach(function(i){ if (i.slug === slug && i.size === size) found = i; });
@@ -2037,7 +2046,7 @@
         '<p class="kicker" style="margin:0">Drop ' + p.drop + '</p>' +
         '<h3><a href="#/product/' + p.slug + '">' + title + '</a></h3>' +
         '<p class="desc">' + desc + '</p>' +
-        '<div class="row"><div><span class="price">' + money(productPrice(p)) + '</span>' +
+        '<div class="row"><div><span class="price">' + productPriceHTML(p) + '</span>' +
         '<span class="price-note">' + t.perTee + '</span></div>' +
         '<a class="btn" href="#/product/' + p.slug + '">' + t.viewTee + '</a></div>' +
       '</div></article>';
@@ -2056,7 +2065,7 @@
   }
 
   function renderMarquee(){
-    var items = ['DROP 10 LIVE', 'FROM ₹499', currentLang === 'en' ? 'NO COD' : 'COD NAHI HAI', 'SIZE XS – XXL', '100% COTTON · 180 GSM', 'PRINT ON DEMAND', 'QT STORE'];
+    var items = ['DROP 10 LIVE', 'EVERY TEE ₹1', currentLang === 'en' ? 'NO COD' : 'COD NAHI HAI', 'SIZE XS – XXL', '100% COTTON · 180 GSM', 'PRINT ON DEMAND', 'QT STORE'];
     var half = items.map(function(i){ return '<span>' + i + '</span><i>✦</i>'; }).join('');
     $('marquee-track').innerHTML = half + half;
   }
@@ -2069,7 +2078,7 @@
     $('product-kicker').textContent = 'Drop ' + p.drop + ' · ' + productColour(p) + ' regular-fit tee · 100% cotton · 180 GSM · ' + (p.printSide || 'White print');
     $('product-title').innerHTML = currentLang === 'en' ? p.titleEn : p.titleHi;
     $('product-desc').textContent = currentLang === 'en' ? p.descEn : p.descHi;
-    $('product-price').textContent = money(productPrice(p));
+    $('product-price').innerHTML = productPriceHTML(p);
     $('product-colour').textContent = productColour(p);
     renderQty();
     $('product-tee').innerHTML = teePhoto(p, true);
@@ -2086,10 +2095,10 @@
         var p = PRODUCTS[i.slug];
         return '<div class="sum-row"><span>Drop ' + p.drop + ' · ' + p.name + ' — ' + productColour(p) + ', ' +
           t.size + ' <b>' + i.size + '</b> × ' + i.qty + '</span>' +
-          '<span class="r">' + money(productPrice(p) * i.qty) + '</span></div>';
+          '<span class="r">' + productPriceHTML(p, i.qty) + '</span></div>';
       }).join('');
     }
-    $('sum-total').textContent = money(cartTotal());
+    $('sum-total').innerHTML = cart.length ? cartTotalHTML() : money(0);
     updatePayUI();
   }
   function renderCart(){
@@ -2106,17 +2115,17 @@
       return '<article class="cart-item"><a class="thumb" href="#/product/' + p.slug + '">' + teePhoto(p) + '</a>' +
         '<div class="ci-body"><p class="kicker" style="margin:0">Drop ' + p.drop + '</p>' +
         '<h3>' + p.name + '</h3>' +
-        '<span class="ci-meta">' + productColour(p) + ' · 100% cotton · 180 GSM · Regular fit · ' + t.size + ' ' + i.size + ' · ' + money(productPrice(p)) + ' / tee</span>' +
+        '<span class="ci-meta">' + productColour(p) + ' · 100% cotton · 180 GSM · Regular fit · ' + t.size + ' ' + i.size + ' · ' + productPriceHTML(p) + ' / tee</span>' +
         '<div class="ci-row"><div class="qty" role="group" aria-label="Quantity">' +
         '<button type="button" data-cart-dec="' + idx + '" aria-label="Decrease quantity"' + (i.qty <= 1 ? ' disabled' : '') + '>−</button>' +
         '<span class="q">' + i.qty + '</span>' +
         '<button type="button" data-cart-inc="' + idx + '" aria-label="Increase quantity"' + (i.qty >= 10 ? ' disabled' : '') + '>+</button></div>' +
         '<button type="button" class="remove-btn" data-cart-remove="' + idx + '">' + t.remove + '</button>' +
-        '<span class="ci-price">' + money(productPrice(p) * i.qty) + '</span></div></div></article>';
+        '<span class="ci-price">' + productPriceHTML(p, i.qty) + '</span></div></div></article>';
     }).join('') + '</div>' +
     '<aside class="summary cart-total"><div class="sum-row"><span>' + t.perTeeNote + '</span>' +
     '<span class="r">' + cartCount() + (currentLang === 'en' ? ' tee(s)' : ' tee') + '</span></div>' +
-    '<div class="sum-row total"><span>' + t.total + '</span><span class="r">' + money(cartTotal()) + '</span></div>' +
+    '<div class="sum-row total"><span>' + t.total + '</span><span class="r">' + cartTotalHTML() + '</span></div>' +
     '<a class="btn pay-btn" href="#/checkout" style="text-decoration:none">' + t.checkoutBtn + '</a>' +
     '<p class="pay-note"><a href="#/shop">' + t.continueShopping + '</a></p></aside>';
   }
@@ -2133,8 +2142,8 @@
     $('qty-value').textContent = productQty;
     $('qty-minus').disabled = productQty <= 1;
     $('qty-plus').disabled = productQty >= 10;
-    $('qty-total').textContent = UI[currentLang].qtyTotal
-      .replace('{qty}', productQty).replace('{total}', money(productPrice(currentProduct) * productQty));
+    $('qty-total').innerHTML = UI[currentLang].qtyTotal
+      .replace('{qty}', productQty).replace('{total}', productPriceHTML(currentProduct, productQty));
   }
   $('qty-minus').addEventListener('click', function(){ productQty = Math.max(1, productQty - 1); renderQty(); });
   $('qty-plus').addEventListener('click', function(){ productQty = Math.min(10, productQty + 1); renderQty(); });
@@ -2151,10 +2160,10 @@
   function updatePayUI(){
     var t = UI[currentLang], btn = $('pay-btn');
     var total = cartTotal().toLocaleString('en-IN');
-    btn.textContent = payState === 'sending' ? t.sending
-      : payState === 'sent' ? t.opening
-      : payState === 'failed' ? t.retry.replace('{total}', total)
-      : t.payLive.replace('{total}', total);
+    if (payState === 'sending') btn.textContent = t.sending;
+    else if (payState === 'sent') btn.textContent = t.opening;
+    else if (payState === 'failed') btn.innerHTML = t.retry.replace('₹{total}', cartTotalHTML());
+    else btn.innerHTML = t.payLive.replace('₹{total}', cartTotalHTML());
     btn.disabled = (payState === 'sending' || payState === 'sent' || !cart.length);
     $('pay-note').innerHTML = t.noteLive;
   }
@@ -2229,15 +2238,15 @@
   function updateSticky(){
     /* sticky bar: shop par le jao, product par seedha checkout, checkout par chhupao */
     var bar = $('sticky-bar'), cta = $('sticky-cta');
-    $('sticky-price').textContent = money(currentView === 'product' ? productPrice(currentProduct)
-      : (cartCount() ? cartTotal() : PRICE));
+    $('sticky-price').innerHTML = currentView === 'product' ? productPriceHTML(currentProduct)
+      : (cartCount() ? cartTotalHTML() : priceHTML(499, PRICE));
     bar.classList.toggle('hidden', currentView === 'checkout' || currentView === 'success' || currentView === 'contact' || currentView === 'cart' || currentView === 'account' || currentView === 'orders');
     if (currentView === 'product'){
       cta.href = '#/checkout';
       cta.textContent = UI[currentLang].buyNow.replace(' →','');
     } else if (cartCount()){
       cta.href = '#/cart';
-      cta.textContent = UI[currentLang].cart + ' (' + cartCount() + ') · ' + money(cartTotal());
+      cta.innerHTML = UI[currentLang].cart + ' (' + cartCount() + ') · ' + cartTotalHTML();
     } else {
       cta.href = '#/shop';
       cta.textContent = currentLang === 'en' ? 'Shop now' : 'Shop dekho';
